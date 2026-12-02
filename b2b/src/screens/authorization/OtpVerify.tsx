@@ -269,13 +269,13 @@ const styles = StyleSheet.create({
   heading: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(26, 29, 32),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
   },
   subheading: {
     color: '#8A7A80',
     fontSize: getResponsiveFontSize(13, 14, 15),
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 8,
     marginBottom: hp('3%'),
     lineHeight: 21,
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#C0392B',
     fontSize: 12.5,
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 4,
   },
   resendRow: {
@@ -296,13 +296,13 @@ const styles = StyleSheet.create({
   resendMuted: {
     color: '#8A7A80',
     fontSize: getResponsiveFontSize(13, 14, 15),
-    fontFamily: 'GlorifyDEMO',
+
   },
   resendActive: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(13, 14, 15),
     fontWeight: 'bold',
-    fontFamily: 'GlorifyDEMO',
+
   },
   bottomBar: {
     paddingHorizontal: wp('7.5%'),

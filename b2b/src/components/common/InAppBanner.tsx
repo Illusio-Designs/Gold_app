@@ -84,8 +84,8 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   body: { flex: 1 },
-  title: { color: '#2A1A20', fontSize: 14.5, fontWeight: '800', fontFamily: 'GlorifyDEMO' },
-  msg: { color: '#7a6a70', fontSize: 12.5, marginTop: 2, fontFamily: 'GlorifyDEMO' },
+  title: { color: '#2A1A20', fontSize: 14.5, fontWeight: '800' },
+  msg: { color: '#7a6a70', fontSize: 12.5, marginTop: 2 },
 });
 
 export default InAppBanner;

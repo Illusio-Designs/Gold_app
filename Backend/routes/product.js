@@ -12,6 +12,7 @@ router.get("/erp/image", stockSyncController.proxyImage);
 router.get("/erp/catalog", erpCatalogController.getCatalog);
 router.get("/erp/catalog/:id", productController.getProductById);
 router.get("/erp/categories", categoryController.getAllCategories);
+router.get("/page", productController.getProductPage);
 
 // Public routes (no authentication required)
 router.get("/", optionalAuth, productController.getAllProducts);

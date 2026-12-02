@@ -22,7 +22,7 @@ const Cart = () => {
   const [refreshing, setRefreshing] = useState(false);
   const isFocused = useIsFocused();
   const { isLoggedIn, checkLoginStatus } = useLoginPrompt();
-  
+
 
   // Check if user is logged in whenever screen comes into focus
   useEffect(() => {
@@ -35,30 +35,30 @@ const Cart = () => {
 
   // Handle real-time cart updates from socket events
   const handleRealTimeCartUpdate = (updateData: any) => {
-    
+
     const { action, cartItem, timestamp } = updateData;
-    
+
     switch (action) {
       case 'item-added':
         // Refresh cart silently
         refreshCart();
         break;
-        
+
       case 'item-updated':
         // Refresh cart silently
         refreshCart();
         break;
-        
+
       case 'item-removed':
         // Refresh cart silently
         refreshCart();
         break;
-        
+
       case 'cart-cleared':
         // Refresh cart silently
         refreshCart();
         break;
-        
+
       default:
     }
   };
@@ -69,13 +69,13 @@ const Cart = () => {
     const setupRealTimeUpdates = async () => {
       try {
         const SocketService = require('../services/SocketService').default;
-        
+
         // Listen for user-specific cart updates only
         const cartItemAddedListenerId = SocketService.addEventListener('cart-item-added', handleRealTimeCartUpdate);
         const cartItemUpdatedListenerId = SocketService.addEventListener('cart-item-updated', handleRealTimeCartUpdate);
         const cartItemRemovedListenerId = SocketService.addEventListener('cart-item-removed', handleRealTimeCartUpdate);
         const cartClearedListenerId = SocketService.addEventListener('cart-cleared', handleRealTimeCartUpdate);
-        
+
         // Cleanup listeners on unmount
         return () => {
           SocketService.removeEventListener('cart-item-added', cartItemAddedListenerId);
@@ -130,20 +130,15 @@ const Cart = () => {
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
-      
+
       // Call the checkout function from CartContext
       const result = await checkout();
-      
+
       setOrderResult(result);
-      
+
       if (result.success) {
         setModalVisible(true);
-        
-        // Auto-close modal after 5 seconds
-        setTimeout(() => {
-          handleCloseModal();
-        }, 5000);
-        
+
       } else if (result.code === 'BUSINESS_NOT_APPROVED') {
         // Account still pending admin approval — explain clearly. The cart is
         // preserved so they can order once approved.
@@ -207,7 +202,7 @@ const Cart = () => {
   return (
     <View style={styles.container}>
       <CustomHeader title="My Cart" showCart={false} />
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -256,7 +251,7 @@ const Cart = () => {
                 <Text style={styles.summaryValue}>{getTotalWeight()}g</Text>
               </View>
             </View>
-            
+
             {/* Checkout Button */}
             <View style={styles.checkoutContainer}>
               <Button
@@ -273,19 +268,20 @@ const Cart = () => {
 
       {/* Success Modal */}
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         visible={modalVisible}
         onRequestClose={handleCloseModal}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
+            <View style={styles.successIcon}><Text style={styles.successIconText}>✓</Text></View>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Order Placed Successfully!</Text>
+              <Text style={styles.modalTitle}>Order placed</Text>
             </View>
             <View style={styles.modalBody}>
               <Text style={styles.modalMessage}>
-                Your order has been placed successfully. You will receive a confirmation shortly.
+                Your order is confirmed. You can track its progress in My Orders.
               </Text>
               {orderResult?.orderIds && (
                 <View style={styles.orderIdsContainer}>
@@ -297,9 +293,12 @@ const Cart = () => {
               )}
               <TouchableOpacity
                 style={styles.modalButton}
-                onPress={handleCloseModal}
+                onPress={() => { setModalVisible(false); navigation.navigate('Orders'); }}
               >
-                <Text style={styles.modalButtonText}>Continue Shopping</Text>
+                <Text style={styles.modalButtonText}>View My Orders</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modalSecondaryButton} onPress={handleCloseModal}>
+                <Text style={styles.modalSecondaryText}>Continue shopping</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -460,39 +459,39 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: 'rgba(30,4,15,0.55)',
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 24,
   },
   modalContent: {
-    width: isSmallScreen() ? wp('60%') : isMediumScreen() ? wp('65%') : wp('70%'),
-    height: isSmallScreen() ? wp('60%') : isMediumScreen() ? wp('65%') : wp('70%'),
-    borderRadius: 20,
-    overflow: 'hidden',
+    width: '100%',
+    maxWidth: 380,
+    borderRadius: 24,
     alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    backgroundColor: '#6B1839', // Darker background for modal
+    backgroundColor: '#fff',
+    paddingHorizontal: 24,
+    paddingVertical: 28,
   },
+  successIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#E7F3EC', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  successIconText: { color: '#2F7D5B', fontSize: 38, fontWeight: '700' },
   modalHeader: {
     marginBottom: getResponsiveSpacing(10, 12, 14),
   },
   modalTitle: {
-    color: '#FCE2BF',
+    color: '#5D0829',
     fontSize: getResponsiveFontSize(20, 24, 28),
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
   modalBody: {
-    flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: getResponsiveSpacing(20, 24, 28),
+    width: '100%',
   },
   modalMessage: {
-    color: '#FCE2BF',
+    color: '#7a6a70',
     fontSize: getResponsiveFontSize(14, 16, 18),
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginBottom: getResponsiveSpacing(10, 12, 14),
   },
@@ -500,30 +499,33 @@ const styles = StyleSheet.create({
     marginBottom: getResponsiveSpacing(10, 12, 14),
   },
   orderIdsTitle: {
-    color: '#FCE2BF',
+    color: '#5D0829',
     fontSize: getResponsiveFontSize(14, 16, 18),
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginBottom: getResponsiveSpacing(5, 6, 7),
   },
   orderId: {
-    color: '#FCE2BF',
+    color: '#5D0829',
     fontSize: getResponsiveFontSize(12, 14, 16),
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
   modalButton: {
-    backgroundColor: '#FCE2BF',
+    backgroundColor: '#5D0829',
+    width: '100%',
     paddingHorizontal: getResponsiveSpacing(20, 24, 28),
     paddingVertical: getResponsiveSpacing(8, 10, 12),
     borderRadius: getResponsiveSpacing(20, 25, 30),
   },
   modalButtonText: {
-    color: '#6B1839',
+    color: '#fff',
     fontSize: getResponsiveFontSize(14, 16, 18),
     fontWeight: 'bold',
     textAlign: 'center',
   },
+  modalSecondaryButton: { paddingVertical: 14, marginTop: 8 },
+  modalSecondaryText: { color: '#5D0829', fontSize: 15, fontWeight: '600' },
 });
 
-export default Cart; 
+export default Cart;

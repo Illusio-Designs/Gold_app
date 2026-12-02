@@ -122,7 +122,7 @@ const sliderStyles = StyleSheet.create({
   },
   labelText: {
     color: '#6B0D33',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 14,
     fontWeight: '700',
   },
@@ -319,27 +319,27 @@ const styles = StyleSheet.create({
   loadingText: {
     color: '#6B0D33',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
   header: {
     color: '#6B0D33',
     fontSize: 26,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   reset: {
     color: '#6B0D33',
     fontSize: 16,
     fontWeight: '400',
-    fontFamily: 'GlorifyDEMO',
+
     textDecorationLine: 'underline',
   },
   label: {
     color: '#6B0D33',
     fontSize: 18,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 18,
     marginBottom: 8,
   },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   },
   weightPillText: {
     color: '#6B0D33',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 13,
     fontWeight: '700',
   },
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   weightLabel: {
     color: '#6B0D33',
     fontSize: 14,
-    fontFamily: 'GlorifyDEMO',
+
   },
   optionsRow: {
     flexDirection: 'row',
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 14,
     fontWeight: '700',
   },

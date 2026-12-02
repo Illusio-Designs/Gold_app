@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, StyleSheet, FlatList } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -7,7 +7,7 @@ import CustomHeader from '../components/common/CustomHeader';
 import SearchBar from '../components/common/SearchBar';
 import Filter from './Filter';
 import { getProductImageUrl } from '../utils/imageUtils';
-import { getApprovedProductsForUser, getProductsByCategory, getApprovedCategoriesForUser } from '../services/Api';
+import { getProductPage, getApprovedCategoriesForUser } from '../services/Api';
 import { CategoryRail, ProductCard, Button } from '../components/ui';
 import { FilterIcon } from '@hugeicons/core-free-icons';
 import ScreenLoader from '../components/common/ScreenLoader';
@@ -51,6 +51,9 @@ const Product = () => {
   const [userId, setUserId] = useState<number | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
+  const [hasMoreProducts, setHasMoreProducts] = useState(true);
+  const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
+  const loadingMoreRef = useRef(false);
   
   // Debug error state changes
   useEffect(() => {
@@ -148,34 +151,35 @@ const Product = () => {
     if (picked) setCategoryFilter(picked.name);
   };
 
-  // Load products for all users (no authentication required)
+  // Load a single server page. The list only renders nearby cards.
   const loadProducts = async () => {
     try {
       setProductsLoading(true);
       setProductsError(null);
-      
-      const response = isValidCategoryId
-        ? await getProductsByCategory(categoryId)
-        : await getApprovedProductsForUser(userId, accessToken);
-      
-      if (response && response.success && response.data) {
-        let filteredProducts = response.data;
-        
-        // If we have a specific category, filter by it
-        if (isValidCategoryId) {
-          filteredProducts = response.data.filter((product: Product) => product.category_id === categoryId);
-        }
-        
-        setProducts(filteredProducts);
-      } else {
-        setProducts([]);
-      }
+      const response = await getProductPage(0, 24, isValidCategoryId ? categoryId : undefined);
+      setProducts(response.data || []);
+      setHasMoreProducts(!!response.pagination?.hasMore);
     } catch (err) {
-      console.error('[Product] Error loading products:', err);
       setProductsError(err);
       setProducts([]);
     } finally {
       setProductsLoading(false);
+    }
+  };
+
+  const loadMoreProducts = async () => {
+    if (productsLoading || loadingMoreRef.current || !hasMoreProducts) return;
+    loadingMoreRef.current = true;
+    setLoadingMoreProducts(true);
+    try {
+      const response = await getProductPage(products.length, 24, isValidCategoryId ? categoryId : undefined);
+      setProducts(previous => [...previous, ...(response.data || [])]);
+      setHasMoreProducts(!!response.pagination?.hasMore);
+    } catch (err) {
+      setProductsError(err);
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMoreProducts(false);
     }
   };
 
@@ -436,6 +440,8 @@ const Product = () => {
       ) : (
         <FlatList
           data={filteredProducts}
+          onEndReached={loadMoreProducts}
+          onEndReachedThreshold={0.5}
           keyExtractor={(item, idx) => String(item.id || idx)}
           numColumns={2}
           style={{ flex: 1 }}
@@ -455,7 +461,7 @@ const Product = () => {
                   if (u && !String(u).startsWith('http')) u = getProductImageUrl(u) || undefined;
                   return u || undefined;
                 })()}
-                onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
+                onPress={() => navigation.navigate('ProductDetail', { productId: item.id, product: item })}
               />
             </View>
           )}
@@ -531,7 +537,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#5D0829',
     fontWeight: '400',
-    fontFamily: 'GlorifyDEMO',
+
     paddingVertical: 0,
     backgroundColor: 'transparent',
   },
@@ -642,7 +648,7 @@ const styles = StyleSheet.create({
   },
   viewText: {
     color: '#FCE2BF',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 13,
     fontWeight: '700',
   },
@@ -690,11 +696,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     textAlign: 'center',
-    fontFamily: 'GlorifyDEMO',
+
   },
   name: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 14,
     fontWeight: '700',
     marginTop: 10,
@@ -705,14 +711,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#dc2626',
     marginTop: 50,
-    fontFamily: 'GlorifyDEMO',
+
   },
   noProductsText: {
     textAlign: 'center',
     fontSize: 16,
     color: '#666',
     marginTop: 50,
-    fontFamily: 'GlorifyDEMO',
+
   },
 });
 

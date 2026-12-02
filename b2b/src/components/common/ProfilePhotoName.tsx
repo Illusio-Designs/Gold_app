@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     color: '#5D0829',
     fontSize: 22,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginBottom: 40,
     top: 18,

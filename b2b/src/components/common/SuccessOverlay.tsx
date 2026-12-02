@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     color: '#5D0829',
     fontSize: 17,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
 });

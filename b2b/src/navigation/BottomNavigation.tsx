@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   label: {
     color: '#FCE2BF',
     fontSize: 11,
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 2,
     opacity: 0.75,
   },

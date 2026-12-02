@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     color: '#FCE2BF',
     fontSize: 20,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   actionBtn: {
     width: 38,

@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   },
   boxText: {
     fontSize: 20,
-    fontFamily: 'GlorifyDEMO',
+
     color: '#5D0829',
     fontWeight: 'bold',
   },

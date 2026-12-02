@@ -18,7 +18,7 @@ import { useCart } from '../context/CartContext';
 import { wp, hp } from '../utils/responsiveConfig';
 import { isSmallScreen, isMediumScreen, isLargeScreen, isShortScreen, isTallScreen, getResponsiveSpacing, getResponsiveFontSize } from '../utils/responsive';
 import { useRealtimeData } from '../hooks/useRealtimeData';
-import { getApprovedCategoriesForUser, getApprovedProductsForUser, getSliders } from '../services/Api';
+import { getApprovedCategoriesForUser, getProductPage, getSliders } from '../services/Api';
 import { BASE_URL } from '../services/Api';
 import { getProductImageUrl } from '../utils/imageUtils';
 import Toast from 'react-native-toast-message';
@@ -66,9 +66,10 @@ const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'new' | 'best'>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [products, setProducts] = useState([]);
-  const [visibleProductCount, setVisibleProductCount] = useState(12);
   const [allProducts, setAllProducts] = useState([]);
-  useEffect(() => setVisibleProductCount(12), [selectedCategory, products.length]);
+  const [hasMoreProducts, setHasMoreProducts] = useState(true);
+  const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
+  const loadingMoreRef = useRef(false);
   const [productsLoading, setProductsLoading] = useState(true);
   const [userId, setUserId] = useState<number | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -88,7 +89,7 @@ const Home = () => {
       try {
         const storedUserId = await AsyncStorage.getItem('userId');
         const storedToken = await AsyncStorage.getItem('accessToken');
-        
+
         if (storedUserId && storedToken) {
           setUserId(parseInt(storedUserId));
           setAccessToken(storedToken);
@@ -101,7 +102,7 @@ const Home = () => {
         setIsUserLoggedIn(false);
       }
     };
-    
+
     checkUserAuth();
   }, []);
 
@@ -121,7 +122,7 @@ const Home = () => {
     try {
       setCategoriesLoading(true);
       setCategoriesError(null);
-      
+
       // Catalog is public — the backend serves all categories to everyone,
       // logged in or not, so the storefront is fully browsable as a guest.
       const response = await getApprovedCategoriesForUser(userId, accessToken);
@@ -154,7 +155,7 @@ const Home = () => {
   useEffect(() => {
     loadProducts();
   }, [isUserLoggedIn, userId, accessToken]);
-  
+
   // Filter products when allProducts or selectedCategory changes
   useEffect(() => {
     if (allProducts.length > 0) {
@@ -169,10 +170,11 @@ const Home = () => {
 
       // Products are public — served to everyone regardless of auth, so guests
       // can browse the full catalog just like logged-in users.
-      const response = await getApprovedProductsForUser(userId, accessToken);
+      const response = await getProductPage(0, 24);
       if (response && response.success && Array.isArray(response.data)) {
         setAllProducts(response.data); // Store all products
-        setProducts(response.data); // Initially show all products
+        setProducts(response.data); // First page
+        setHasMoreProducts(!!response.pagination?.hasMore)
       } else {
         setAllProducts([]);
         setProducts([]);
@@ -183,6 +185,22 @@ const Home = () => {
       setProducts([]);
     } finally {
       setProductsLoading(false);
+    }
+  };
+
+  const loadMoreProducts = async () => {
+    if (productsLoading || loadingMoreRef.current || !hasMoreProducts) return;
+    loadingMoreRef.current = true;
+    setLoadingMoreProducts(true);
+    try {
+      const response = await getProductPage(allProducts.length, 24);
+      setAllProducts(previous => [...previous, ...(response.data || [])]);
+      setHasMoreProducts(!!response.pagination?.hasMore);
+    } catch (error) {
+      console.error('[Home] Could not load more products:', error);
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMoreProducts(false);
     }
   };
 
@@ -212,55 +230,55 @@ const Home = () => {
 
   // Extract sliders from response
   const sliders = slidersResponse || [];
-  
+
 
 
   // Handle real-time category updates from socket events
   const handleRealTimeCategoryUpdate = (updateData: any) => {
-    
+
     const { action, category, timestamp } = updateData;
-    
+
     switch (action) {
       case 'created':
         // Refresh categories silently
         fetchCategoriesRef.current();
         break;
-        
+
       case 'updated':
         // Refresh categories silently
         fetchCategoriesRef.current();
         break;
-        
+
       case 'deleted':
         // Refresh categories silently
         fetchCategoriesRef.current();
         break;
-        
+
       default:
     }
   };
 
   // Handle real-time slider updates from socket events
   const handleRealTimeSliderUpdate = (updateData: any) => {
-    
+
     const { action, slider, timestamp } = updateData;
-    
+
     switch (action) {
       case 'created':
         // Refresh sliders silently
         refreshSlidersRef.current();
         break;
-        
+
       case 'updated':
         // Refresh sliders silently
         refreshSlidersRef.current();
         break;
-        
+
       case 'deleted':
         // Refresh sliders silently
         refreshSlidersRef.current();
         break;
-        
+
       default:
     }
   };
@@ -274,9 +292,9 @@ const Home = () => {
   // Handle slider Show More button press
   const handleSliderShowMore = (categoryId: number, categoryName: string) => {
     // Navigate to Collection screen with category filter
-    (navigation as any).navigate('Collection', { 
+    (navigation as any).navigate('Collection', {
       selectedCategory: categoryId,
-      categoryName: categoryName 
+      categoryName: categoryName
     });
   };
 
@@ -286,16 +304,16 @@ const Home = () => {
     const setupRealTimeUpdates = async () => {
       try {
         const SocketService = require('../services/SocketService').default;
-        
+
         // Listen for category updates
         const categoryUpdateListenerId = SocketService.addEventListener('category-update', handleRealTimeCategoryUpdate);
-        
+
         // Listen for slider updates
         const sliderUpdateListenerId = SocketService.addEventListener('slider-update', handleRealTimeSliderUpdate);
 
         // Listen for product updates (admin add/update/delete)
         const productUpdateListenerId = SocketService.addEventListener('product-update', handleRealTimeProductUpdate);
-        
+
         // Cleanup listeners on unmount
         return () => {
           SocketService.removeEventListener('category-update', categoryUpdateListenerId);
@@ -333,47 +351,47 @@ const Home = () => {
   };
 
   const handleProductPress = (product: any) => {
-    (navigation as any).navigate('ProductDetail', { productId: product.id });
+    (navigation as any).navigate('ProductDetail', { productId: product.id, product });
   };
 
   const handleCategorySelect = (category: string) => {
     setSelectedCategory(category as 'all' | 'new' | 'best');
-    
+
     // Filter products based on category selection
     let filteredProducts = [];
-    
-    
+
+
     if (category === 'all') {
       filteredProducts = allProducts;
     } else if (category === 'new') {
       // Filter products updated in the last 30 days (using updated_at instead of created_at)
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      
+
       filteredProducts = allProducts.filter((product: any) => {
         const productUpdateDate = new Date(product.updated_at);
         const isNew = productUpdateDate >= thirtyDaysAgo;
         return isNew;
       });
-      
+
       // If no products found with updated_at filter, use created_at with extended period (60 days)
       if (filteredProducts.length === 0) {
         const sixtyDaysAgo = new Date();
         sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
-        
+
         filteredProducts = allProducts.filter((product: any) => {
           const productCreateDate = new Date(product.created_at);
           return productCreateDate >= sixtyDaysAgo;
         });
-        
+
       }
-      
+
       // If still no products, show the most recently updated ones (top 50%)
       if (filteredProducts.length === 0) {
         filteredProducts = [...allProducts]
           .sort((a: any, b: any) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
           .slice(0, Math.ceil(allProducts.length * 0.5));
-        
+
       }
     } else if (category === 'best') {
       // For 'best' products - sort by gross_weight and recent updates
@@ -385,7 +403,7 @@ const Home = () => {
           return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
         })
         .slice(0, Math.ceil(allProducts.length * 0.8)); // Show top 80% as 'best'
-      
+
     } else {
       // Handle actual category names — match by category_id (reliable) with a
       // category_name fallback, since some products only carry the id.
@@ -474,7 +492,7 @@ const Home = () => {
         onScroll={({ nativeEvent }) => {
           const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
           if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 500) {
-            setVisibleProductCount(count => Math.min(count + 12, products.length));
+            loadMoreProducts();
           }
         }}
       >
@@ -540,7 +558,7 @@ const Home = () => {
           paddingHorizontal: isSmallScreen() ? 16 : isMediumScreen() ? 28 : isLargeScreen() ? 38 : 25
         }}
       />
-      
+
       {/* Products section */}
       <View style={{ marginTop: hp('1%') }}>
         <SectionHeader title="New Arrivals" />
@@ -552,7 +570,7 @@ const Home = () => {
         {productsLoading ? (
           <ProductGridSkeleton count={6} />
         ) : products.length > 0 ? (
-          products.slice(0, visibleProductCount).map((product, idx) => (
+          products.map((product, idx) => (
             <View key={(product as any).id || idx} style={productCardStyles.cardWrap}>
               <UIProductCard
                 name={(product as any).name || (product as any).sku || 'Product'}
@@ -653,12 +671,12 @@ const styles = StyleSheet.create({
   greetSmall: {
     fontSize: 11,
     color: '#8A7A80',
-    fontFamily: 'GlorifyDEMO',
+
   },
   greetName: {
     fontSize: 18,
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 1,
   },
   sectionHeader: {
@@ -672,7 +690,7 @@ const styles = StyleSheet.create({
     fontSize: 19,
     color: '#5D0829',
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   sectionAccent: {
     width: 44,
@@ -712,7 +730,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 12,
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -724,7 +742,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('7%'),
     marginTop: hp('2%'),
     marginBottom: hp('1.2%'),
-    fontFamily: 'GlorifyDEMO',
+
   },
   loadingContainer: {
     paddingVertical: 20,
@@ -734,7 +752,7 @@ const styles = StyleSheet.create({
   loadingText: {
     color: '#6B0D33',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
   noSlidersContainer: {
@@ -745,7 +763,7 @@ const styles = StyleSheet.create({
   noSlidersText: {
     color: '#6B0D33',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
   noProductsContainer: {
@@ -756,7 +774,7 @@ const styles = StyleSheet.create({
   noProductsText: {
     color: '#6B0D33',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
   },
   errorContainer: {
@@ -769,7 +787,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#6B0D33',
     fontSize: 18,
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -782,7 +800,7 @@ const styles = StyleSheet.create({
   retryButtonText: {
     color: '#FCE2BF',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
   },
 });
@@ -855,7 +873,7 @@ const productCardStyles = StyleSheet.create({
   },
   name: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: isSmallScreen() ? wp('3.6%') : isMediumScreen() ? wp('3.9%') : wp('3.8%'),
     fontWeight: '700',
     marginTop: hp('0.9%'),
@@ -875,13 +893,13 @@ const productCardStyles = StyleSheet.create({
   },
   viewText: {
     color: '#FCE2BF',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: wp('3.4%'),
     fontWeight: '700',
   },
   sku: {
     color: '#C09E83',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: wp('2.7%'),
     letterSpacing: 0.6,
     marginTop: hp('0.2%'),
@@ -889,4 +907,4 @@ const productCardStyles = StyleSheet.create({
   },
 });
 
-export default Home; 
+export default Home;

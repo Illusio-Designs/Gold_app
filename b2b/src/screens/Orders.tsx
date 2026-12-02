@@ -5,14 +5,12 @@ import CartItemCard from '../components/common/CartItemCard';
 import { ListSkeleton } from '../components/common/Motion';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { PackageIcon } from '@hugeicons/core-free-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { useRealtimeData } from '../hooks/useRealtimeData';
 import { getCurrentUserOrders, getMyCustomOrders } from '../services/Api';
-import { getCustomOrderImageUrl } from '../utils/imageUtils';
+import { getCustomOrderImageUrl, getProductImageUrl } from '../utils/imageUtils';
 import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import LoginPromptModal from '../components/common/LoginPromptModal';
-import { useLoginPrompt } from '../hooks/useLoginPrompt';
 
 // Order status configuration
 const orderStatuses = {
@@ -37,7 +35,7 @@ const Orders = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const navigation = useNavigation<any>();
-  const { showLoginPrompt, checkAndPromptLogin, closeLoginPrompt } = useLoginPrompt();
+  const isFocused = useIsFocused();
 
   // Check if user is logged in when component mounts
   useEffect(() => {
@@ -45,7 +43,7 @@ const Orders = () => {
       const token = await AsyncStorage.getItem('accessToken');
       setIsLoggedIn(!!token);
     })();
-  }, []);
+  }, [isFocused]);
 
   // Custom fetch function for orders that gets the authentication token
   const fetchOrdersWithToken = async () => {
@@ -119,8 +117,11 @@ const Orders = () => {
   };
 
   useEffect(() => {
-    fetchCustomOrders();
-  }, []);
+    if (isFocused) {
+      fetchCustomOrders();
+      refresh();
+    }
+  }, [isFocused]);
 
   // Merge regular + custom orders into one list, newest first.
   const combinedOrders = [
@@ -213,7 +214,7 @@ const Orders = () => {
     });
   };
 
-  if (loading && orders.length === 0) {
+  if (loading && isLoggedIn !== false && orders.length === 0) {
     return (
       <View style={styles.container}>
         <CustomHeader title="My Orders" showBack={false} />
@@ -235,6 +236,9 @@ const Orders = () => {
           <Text style={styles.loginSubtitle}>Sign in to track and view all your orders in one place.</Text>
           <TouchableOpacity style={styles.retryButton} onPress={() => navigation.navigate('Login')}>
             <Text style={styles.retryButtonText}>Login</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.retryButton} onPress={() => navigation.navigate('Register')}>
+            <Text style={styles.retryButtonText}>Register</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -380,7 +384,7 @@ const Orders = () => {
                       <View style={ccStyles.bgContainer}>
                         <View style={ccStyles.cardContainer}>
                           <View style={ccStyles.row}>
-                            <Image source={mainSource} style={ccStyles.productImage} resizeMode="cover" />
+                            <Image source={mainSource} style={ccStyles.productImage} resizeMode="contain" />
                             <View style={ccStyles.infoContainer}>
                               <Text style={ccStyles.title}>Custom Order</Text>
                               <Text style={ccStyles.subtitle}>{order.purity || 'Bespoke'}</Text>
@@ -428,7 +432,9 @@ const Orders = () => {
                   {order.items && order.items.map((item, index) => (
                     <CartItemCard
                       key={item.id || index}
-                      image={item.product_image ? { uri: item.product_image } : require('../assets/img/home/p1.png')}
+                      image={getProductImageUrl(item.product_image)
+                        ? { uri: getProductImageUrl(item.product_image)! }
+                        : require('../assets/img/home/p1.png')}
                       title={item.product_name || 'Product'}
                       subtitle={item.category_name || 'Category'}
                       gWeight={item.gross_weight || '0'}
@@ -455,13 +461,6 @@ const Orders = () => {
       </ScrollView>
 
 
-      {/* Login Prompt Modal */}
-      <LoginPromptModal
-        visible={showLoginPrompt}
-        onClose={closeLoginPrompt}
-        title="Login Required"
-        message="Please login to view your orders"
-      />
     </View>
   );
 };
@@ -503,7 +502,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 15,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
   },
   tabTextActive: {
@@ -529,7 +528,7 @@ const styles = StyleSheet.create({
   tabCountText: {
     fontSize: 11,
     fontWeight: 'bold',
-    fontFamily: 'GlorifyDEMO',
+
   },
   tabCountTextActive: {
     color: '#5D0829',
@@ -682,14 +681,14 @@ const styles = StyleSheet.create({
   loginTitle: {
     fontSize: 19,
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
     textAlign: 'center',
   },
   loginSubtitle: {
     fontSize: 13,
     color: '#8A7A80',
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 20,
@@ -849,7 +848,7 @@ const ccStyles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
   },
   subtitle: {
     fontSize: 14,

@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   text: {
     color: '#FCE2BF' ,
     fontSize: 20,
-    fontFamily: 'GlorifyDEMO', // Use your custom font if available
+    // Use your custom font if available
     letterSpacing: 1,
   },
 });

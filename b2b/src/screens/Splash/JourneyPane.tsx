@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     color: '#FCE2BF',
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 16,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 18,
     color: '#C09E83',
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginBottom: 20,
     textShadowColor: 'rgba(0,0,0,0.3)',
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 16,
     color: '#C09E83',
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     lineHeight: 24,
     textShadowColor: 'rgba(0,0,0,0.3)',
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   skipButtonText: {
     color: '#FCE2BF',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
     textAlign: 'center',
   },
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   nextButtonText: {
     color: '#5D0829',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
     textAlign: 'center',
   },

@@ -313,14 +313,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   bannerKicker: {
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 11,
     color: '#A17C57',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   bannerName: {
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: 20,
     color: '#5D0829',
     marginTop: 2,
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     color: '#6B0D33',
     fontSize: getResponsiveFontSize(22, 26, 30),
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     marginLeft: getResponsiveSpacing(1, 2, 3),
   },
   timerCircle: {
@@ -378,27 +378,27 @@ const styles = StyleSheet.create({
     fontSize: getResponsiveFontSize(16, 18, 20),
     fontWeight: '700',
     textAlign: 'center',
-    fontFamily: 'GlorifyDEMO',
+
   },
   timerMin: {
     fontSize: getResponsiveFontSize(10, 12, 14),
     fontWeight: '400',
     color: '#6B0D33',
-    fontFamily: 'GlorifyDEMO',
+
   },
   errorText: {
     textAlign: 'center',
     fontSize: 16,
     color: '#dc2626',
     marginTop: 50,
-    fontFamily: 'GlorifyDEMO',
+
   },
   noCategoriesText: {
     textAlign: 'center',
     fontSize: 16,
     color: '#666',
     marginTop: 50,
-    fontFamily: 'GlorifyDEMO',
+
   },
   errorContainer: {
     flex: 1,
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   emptyContainer: {
     flex: 1,
@@ -428,14 +428,14 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     color: '#666',
-    fontFamily: 'GlorifyDEMO',
+
     marginBottom: 10,
   },
   emptySubtext: {
     fontSize: 14,
     color: '#999',
     textAlign: 'center',
-    fontFamily: 'GlorifyDEMO',
+
   },
   categoryFilterHeader: {
     flexDirection: 'row',
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   categoryFilterText: {
     fontSize: getResponsiveFontSize(14, 16, 18),
     color: '#333',
-    fontFamily: 'GlorifyDEMO',
+
   },
   categoryFilterName: {
     fontWeight: '700',
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: getResponsiveFontSize(14, 16, 18),
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   loadingContainer: {
     flex: 1,
@@ -540,7 +540,7 @@ const productCardStyles = StyleSheet.create({
   name: {
     flex: 1,
     color: '#FCE2BF',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: isSmallScreen() ? wp('4%') : isMediumScreen() ? wp('4.3%') : wp('4.2%'),
     fontWeight: '700',
   },

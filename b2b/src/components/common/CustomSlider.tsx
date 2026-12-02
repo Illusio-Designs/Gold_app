@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: '#E7C9A9',
     fontSize: 11,
-    fontFamily: 'GlorifyDEMO',
+
     letterSpacing: 2,
     marginBottom: 4,
     opacity: 0.9,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     color: '#FCE2BF',
     fontSize: 26,
     fontWeight: 'bold',
-    fontFamily: 'GlorifyDEMO',
+
     letterSpacing: 0.5,
     textShadowColor: 'rgba(0,0,0,0.3)',
     textShadowOffset: { width: 1, height: 1 },
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   desc: {
     color: '#F0D9C4',
     fontSize: 12,
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 4,
     opacity: 0.9,
   },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#5D0829',
     fontSize: 13,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
   },
   dotsRow: {

@@ -8,7 +8,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, AppState, Platform } from 'react-native';
 import RNScreenshotPrevent from 'react-native-screenshot-prevent';
-import './src/utils/globalFont'; // apply Glorify as the default font app-wide
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import StackNavigation from './src/navigation/StackNavigation';
 import { SafeAreaView, SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';

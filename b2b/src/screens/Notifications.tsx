@@ -116,8 +116,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  headerCount: { color: '#8A7A80', fontSize: 13, fontFamily: 'GlorifyDEMO' },
-  markAll: { color: '#5D0829', fontSize: 13, fontWeight: '700', fontFamily: 'GlorifyDEMO' },
+  headerCount: { color: '#8A7A80', fontSize: 13 },
+  markAll: { color: '#5D0829', fontSize: 13, fontWeight: '700' },
   card: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -148,9 +148,9 @@ const styles = StyleSheet.create({
   iconUnread: { backgroundColor: '#F6ECDD' },
   iconRead: { backgroundColor: '#F7F1E8' },
   body: { flex: 1 },
-  title: { color: '#2A1A20', fontSize: 14.5, fontWeight: '800', fontFamily: 'GlorifyDEMO' },
-  msg: { color: '#7a6a70', fontSize: 12.5, marginTop: 2, lineHeight: 17, fontFamily: 'GlorifyDEMO' },
-  time: { color: '#b0a39a', fontSize: 11, marginTop: 5, fontFamily: 'GlorifyDEMO' },
+  title: { color: '#2A1A20', fontSize: 14.5, fontWeight: '800' },
+  msg: { color: '#7a6a70', fontSize: 12.5, marginTop: 2, lineHeight: 17 },
+  time: { color: '#b0a39a', fontSize: 11, marginTop: 5 },
   dot: {
     width: 9,
     height: 9,
@@ -171,11 +171,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  emptyTitle: { color: '#5D0829', fontSize: 18, fontWeight: '700', fontFamily: 'GlorifyDEMO' },
+  emptyTitle: { color: '#5D0829', fontSize: 18, fontWeight: '700' },
   emptySub: {
     color: '#8A7A80',
     fontSize: 13,
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginTop: 8,
     paddingHorizontal: 40,

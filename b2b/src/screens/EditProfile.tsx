@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
   countryCode: {
     fontSize: 14,
     color: '#5D082980',
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
   },
   phoneInput: {
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     fontSize: 14,
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
   },
   cityStatePinInput: {
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     fontSize: 13,
     fontWeight: 'bold',
-    fontFamily: 'GlorifyDEMO',
+
     color: '#A47C8C',
     paddingHorizontal: 8,
     paddingVertical: 10,
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: 'bold',
-    fontFamily: 'GlorifyDEMO',
+
     color: '#A47C8C',
     paddingHorizontal: 5,
     paddingVertical: 0,

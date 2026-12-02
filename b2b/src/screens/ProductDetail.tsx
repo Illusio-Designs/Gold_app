@@ -34,11 +34,13 @@ const ProductDetail = () => {
   const navigation = useNavigation<any>();
   const { addToCart } = useCart();
   const insets = useSafeAreaInsets();
-  
+
   // @ts-ignore
   const productId = route.params?.productId;
-  const [product, setProduct] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  // Show the catalogue record immediately while requesting the latest stock.
+  const snapshot = (route.params as any)?.product;
+  const [product, setProduct] = useState<any>(snapshot || null);
+  const [loading, setLoading] = useState(!snapshot);
   const [error, setError] = useState<string | null>(null);
   const [amount, setAmount] = useState('');
   const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
@@ -53,31 +55,38 @@ const ProductDetail = () => {
       }
 
       try {
-        setLoading(true);
+        setLoading(!snapshot);
         setError(null);
-        
+
 
         const response = await getProductById(productId);
-        
+
         if (response.success && response.data) {
           setProduct(response.data);
         } else {
-          setError('Failed to load product details');
+          setError(response.error || 'Could not load this product. Please try again.');
           Toast.show({
             type: 'error',
             text1: 'Error',
-            text2: 'Failed to load product details',
+            text2: response.error || 'Could not load this product. Please try again.',
             position: 'top',
             visibilityTime: 3000
           });
         }
       } catch (err: any) {
         console.error('Error fetching product:', err);
-        setError(err.message || 'Failed to load product details');
+        if (snapshot && err.status !== 404) {
+          setProduct(snapshot);
+          return;
+        }
+        const message = err.status === 404
+          ? 'This product is no longer available.'
+          : 'Could not load this product. Check your connection and retry.';
+        setError(message);
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: err.message || 'Failed to load product details',
+          text2: message,
           position: 'top',
           visibilityTime: 3000
         });
@@ -94,13 +103,13 @@ const ProductDetail = () => {
     if (!product || !product.image) {
       return require('../assets/img/home/p1.png');
     }
-    
+
     // Handle both single image and image array
     let imageUrl = product.image;
     if (Array.isArray(product.images) && product.images.length > 0) {
       imageUrl = product.images[0];
     }
-    
+
     if (imageUrl.startsWith('http')) {
       return { uri: imageUrl };
     } else {
@@ -124,8 +133,8 @@ const ProductDetail = () => {
           style={styles.gradientBg}
         >
           <View style={styles.headerRow}>
-            <TouchableOpacity 
-              style={styles.backBtn} 
+            <TouchableOpacity
+              style={styles.backBtn}
               onPress={() => {
                 if (navigation.canGoBack()) {
                   navigation.goBack();
@@ -141,7 +150,7 @@ const ProductDetail = () => {
           </View>
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{error || 'Product not found'}</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.retryButton}
               onPress={() => {
                 setLoading(true);
@@ -182,7 +191,6 @@ const ProductDetail = () => {
       title: product.name || product.sku || 'Product Name',
       subtitle: 'Jewelry',
       gWeight: product.gross_weight ? `${product.gross_weight}` : 'N/A',
-      lWeight: lessWeight || 'N/A',
       nWeight: product.net_weight ? `${product.net_weight}` : 'N/A',
       sku: product.sku || 'N/A',
       size: product.size || 'N/A',
@@ -326,7 +334,7 @@ const styles = StyleSheet.create({
     color: '#FCE2BF',
     fontSize: 19,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   imgArea: {
     backgroundColor: '#FBF3E6',
@@ -380,7 +388,7 @@ const styles = StyleSheet.create({
     color: '#5D0829',
     fontSize: 24,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     marginBottom: 12,
   },
   sheetDetails: {
@@ -400,19 +408,19 @@ const styles = StyleSheet.create({
   dLabel: {
     color: '#8A7A80',
     fontSize: 14,
-    fontFamily: 'GlorifyDEMO',
+
   },
   dValue: {
     color: '#5D0829',
     fontSize: 14,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
   },
   ocHeading: {
     color: '#5D0829',
     fontSize: 17,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 16,
     marginBottom: 8,
   },
@@ -425,7 +433,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#5D0829',
     backgroundColor: '#F9F2E7',
-    fontFamily: 'GlorifyDEMO',
+
   },
   addBar: {
     backgroundColor: '#fff',
@@ -445,7 +453,7 @@ const styles = StyleSheet.create({
     color: '#FCE2BF',
     fontSize: 17,
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     letterSpacing: 0.5,
   },
   gradientBg: {
@@ -480,7 +488,7 @@ const styles = StyleSheet.create({
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(18, 22, 26),
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     flex: 1,
     textAlign: 'center',
     marginLeft: -50, // visually center between icons
@@ -533,7 +541,7 @@ const styles = StyleSheet.create({
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(16, 20, 24),
     fontWeight: '700',
-    fontFamily: 'GlorifyDEMO',
+
     flex: 1,
   },
   detailsSection: {
@@ -549,13 +557,13 @@ const styles = StyleSheet.create({
   detailLabel: {
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(12, 14, 16),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '400',
   },
   detailValue: {
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(12, 14, 16),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '600',
   },
   skuValue: {
@@ -565,7 +573,7 @@ const styles = StyleSheet.create({
   otherChargesHeading: {
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(16, 20, 24),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
     marginTop: getResponsiveSpacing(12, 15, 18),
     marginBottom: getResponsiveSpacing(10, 12, 14),
@@ -592,7 +600,7 @@ const styles = StyleSheet.create({
   inputPlaceholder: {
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(10, 12, 14),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '100',
   },
   addToCartBtn: {
@@ -608,7 +616,7 @@ const styles = StyleSheet.create({
   addToCartText: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(18, 22, 26),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
   },
   // Loading and Error states
@@ -628,7 +636,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#FCE2BF',
     fontSize: getResponsiveFontSize(14, 16, 18),
-    fontFamily: 'GlorifyDEMO',
+
     textAlign: 'center',
     marginBottom: getResponsiveSpacing(20, 25, 30),
   },
@@ -641,9 +649,9 @@ const styles = StyleSheet.create({
   retryButtonText: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(14, 16, 18),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '600',
   },
 });
 
-export default ProductDetail; 
+export default ProductDetail;

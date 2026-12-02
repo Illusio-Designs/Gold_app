@@ -26,7 +26,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={onPress}>
     <View style={styles.tile}>
       {imageUri ? (
-        <ShimmerImage source={{ uri: imageUri }} style={styles.img} resizeMode="cover" />
+        <ShimmerImage source={{ uri: imageUri }} style={styles.img} resizeMode="contain" />
       ) : (
         <HugeiconsIcon icon={fallbackIcon} size={58} color={colors.goldDeep} strokeWidth={1.5} />
       )}

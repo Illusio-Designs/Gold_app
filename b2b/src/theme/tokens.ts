@@ -1,5 +1,5 @@
 // Amrut Jewels design tokens — the single source of truth for the revamp.
-// Glorify is a single-weight font, so hierarchy comes from SIZE, not weight.
+// Use the platform system font for legible text and native weight support.
 
 import { Platform } from 'react-native';
 
@@ -55,7 +55,7 @@ export const radius = {
   round: 999,
 } as const;
 
-export const FONT = 'GlorifyDEMO';
+export const FONT = Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }) || 'System';
 
 // Font sizes tuned to the mockup. `display` for hero titles, down to `caption`.
 export const fontSize = {
@@ -68,7 +68,7 @@ export const fontSize = {
   caption: 10.5,
 } as const;
 
-// Ready-made text styles (all Glorify, weight normal — the global patch enforces it).
+// Shared text styles using the platform system font.
 export const typography = {
   display: { fontFamily: FONT, fontSize: fontSize.display, color: colors.ink },
   title: { fontFamily: FONT, fontSize: fontSize.title, color: colors.ink },

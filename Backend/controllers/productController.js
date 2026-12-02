@@ -130,6 +130,29 @@ function getAllProducts(req, res) {
   }
 }
 
+// Paged storefront catalogue. The unpaged endpoint remains for older clients.
+function getProductPage(req, res) {
+  const limit = Math.min(60, Math.max(1, Number.parseInt(req.query.limit, 10) || 24));
+  const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+  const categoryId = Number.parseInt(req.query.categoryId, 10);
+  const conditions = ["status = 'active'", "stock_status != 'out_of_stock'",
+    "image IS NOT NULL", "image NOT IN ('', '[]', 'null')"];
+  const params = [];
+  if (Number.isInteger(categoryId) && categoryId > 0) {
+    conditions.push('category_id = ?');
+    params.push(categoryId);
+  }
+  const where = conditions.join(' AND ');
+  db.query(`SELECT * FROM products WHERE ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+    [...params, limit + 1, offset], (error, rows) => {
+      if (error) return res.status(500).json({ success: false, error: 'Catalog unavailable' });
+      const visible = rows.filter(hasProductImages).slice(0, limit).map(withProductImages);
+      res.json({ success: true, data: visible, pagination: {
+        limit, offset, hasMore: rows.length > limit,
+      } });
+    });
+}
+
 // Get product by SKU
 function getProductBySku(req, res) {
   const { sku } = req.params;
@@ -869,6 +892,7 @@ module.exports = {
   getAllProducts,
   getProductBySku,
   getProductById,
+  getProductPage,
   updateProduct,
   deleteProduct,
   uploadProductImages,

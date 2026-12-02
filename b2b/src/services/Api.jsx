@@ -282,13 +282,29 @@ export const getProductsByCategory = async categoryId => {
 };
 
 // ✅ Get product by ID (for product details)
+export const getProductPage = async (offset = 0, limit = 24, categoryId) => {
+  const params = { offset, limit };
+  if (categoryId) params.categoryId = categoryId;
+  const response = await axios.get(`${BASE_URL}/products/page`, { params });
+  return response.data;
+};
+
 export const getProductById = async productId => {
   try {
-    const response = await axios.get(`${BASE_URL}/products/${productId}`);
-    return response.data;
+    // A stock update or a slow network can race with navigation. Retry a
+    // transient failure once, but let a genuine 404 show as unavailable.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await axios.get(`${BASE_URL}/products/${productId}`, { timeout: 20000 });
+        return response.data;
+      } catch (error) {
+        if (error.response?.status === 404 || attempt === 1) throw error;
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
   } catch (error) {
     console.error('❌ getProductById error:', error);
-    throw error.response?.data || { error: error.message };
+    throw { ...(error.response?.data || {}), status: error.response?.status, message: error.response?.data?.error || error.message };
   }
 };
 

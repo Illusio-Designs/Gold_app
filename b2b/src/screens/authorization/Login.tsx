@@ -249,20 +249,20 @@ const styles = StyleSheet.create({
   heading: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(24, 27, 30),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
   },
   subheading: {
     color: '#8A7A80',
     fontSize: getResponsiveFontSize(12, 13, 14),
-    fontFamily: 'GlorifyDEMO',
+
     marginTop: 4,
     marginBottom: getResponsiveSpacing(18, 22, 26),
   },
   label: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(12, 13, 14),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: '700',
     marginBottom: 8,
   },
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     fontSize: getResponsiveFontSize(12, 14, 16),
     color: '#5D082980',
     fontWeight: 'bold',
-    fontFamily: 'GlorifyDEMO',
+
   },
   phoneInput: {
     flex: 1,
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   orContinueWithText: {
     marginHorizontal: getResponsiveSpacing(6, 8, 10),
     color: '#999999',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(10, 12, 14),
   },
   registerRow: {
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   registerText: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(10, 12, 14),
-    fontFamily: 'GlorifyDEMO',
+
     textDecorationLine: 'underline',
     fontWeight: 'bold',
   },
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   skipLoginText: {
     color: '#5D0829',
     fontSize: getResponsiveFontSize(12, 14, 16),
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
     textAlign: 'center',
   },

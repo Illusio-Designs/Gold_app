@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   skipButtonText: {
     color: '#FCE2BF',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
     textAlign: 'center',
   },
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   nextButtonText: {
     color: '#5D0829',
     fontSize: 16,
-    fontFamily: 'GlorifyDEMO',
+
     fontWeight: 'bold',
     textAlign: 'center',
   },

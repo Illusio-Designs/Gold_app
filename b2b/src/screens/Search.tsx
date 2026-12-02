@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
   },
   filterTabText: {
     color: '#666',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(14, 16, 18),
     fontWeight: '500',
   },
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   },
   recentTitle: {
     color: '#6B0D33',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(16, 18, 20),
     fontWeight: '700',
     marginBottom: getResponsiveSpacing(6, 8, 10),
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   },
   recentTagText: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(12, 14, 16),
     fontWeight: '500',
     marginRight: getResponsiveSpacing(4, 5, 6),
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   },
   typeBadgeText: {
     color: '#fff',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(10, 12, 14),
     fontWeight: '500',
   },
@@ -500,14 +500,14 @@ const styles = StyleSheet.create({
   },
   resultName: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(14, 16, 18),
     fontWeight: '600',
     marginBottom: getResponsiveSpacing(2, 3, 4),
   },
   resultDescription: {
     color: '#666',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(12, 14, 16),
     marginBottom: getResponsiveSpacing(2, 3, 4),
   },
@@ -516,21 +516,21 @@ const styles = StyleSheet.create({
   },
   productSku: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(11, 13, 15),
     fontWeight: '500',
     marginBottom: getResponsiveSpacing(1, 2, 3),
   },
   productCategory: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(11, 13, 15),
     fontWeight: '500',
     marginBottom: getResponsiveSpacing(1, 2, 3),
   },
   productWeight: {
     color: '#666',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(10, 12, 14),
   },
   errorContainer: {
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(16, 18, 20),
     fontWeight: '600',
     textAlign: 'center',
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     color: '#fff',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(14, 16, 18),
     fontWeight: '600',
     textAlign: 'center',
@@ -584,14 +584,14 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: '#5D0829',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(16, 18, 20),
     fontWeight: '600',
     textAlign: 'center',
   },
   emptySubtext: {
     color: '#666',
-    fontFamily: 'GlorifyDEMO',
+
     fontSize: getResponsiveFontSize(12, 14, 16),
     marginTop: getResponsiveSpacing(8, 10, 12),
     textAlign: 'center',
