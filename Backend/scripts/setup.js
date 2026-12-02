@@ -107,7 +107,7 @@ async function createTablesAndAdmin() {
         id INT AUTO_INCREMENT PRIMARY KEY,
         category_id INT,
         name VARCHAR(255) NOT NULL,
-        image VARCHAR(255),
+        image TEXT,
         net_weight DECIMAL(10,2),
         gross_weight DECIMAL(10,2),
         size VARCHAR(100),
@@ -465,6 +465,23 @@ async function safeStep(label, fn) {
 // Update existing tables with new fields / run migrations. Each step is
 // independent and idempotent, safe to run on every boot.
 async function updateExistingTables() {
+  await safeStep("products.image", async () => {
+    const [[column]] = await db.promise().query("SHOW COLUMNS FROM products LIKE 'image'");
+    if (column && /^(?:var)?char\(|^tinytext$/i.test(column.Type)) {
+      await executeQuery("ALTER TABLE products MODIFY COLUMN image TEXT",
+        "products.image widened for image arrays");
+    }
+
+    const [tables] = await db.promise().query("SHOW TABLES LIKE 'erp_imported_products'");
+    if (tables.length) {
+      await db.promise().query(`
+        UPDATE products p JOIN erp_imported_products ep ON ep.product_id = p.id
+        SET p.image = CASE WHEN p.image IS NULL OR p.image = '' THEN JSON_ARRAY() ELSE JSON_ARRAY(p.image) END,
+          p.updated_at = p.updated_at
+        WHERE p.image IS NULL OR JSON_VALID(p.image) = 0`);
+    }
+  });
+
   // products.stock_status
   await safeStep("products.stock_status", async () => {
     if (!(await columnExists("products", "stock_status"))) {

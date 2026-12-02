@@ -21,9 +21,9 @@ function decrypt(value) {
   return Buffer.concat([decipher.update(value.subarray(28)), decipher.final()]).toString("utf8");
 }
 
-async function readSettings() {
+async function readSettings(connection) {
   try {
-    const [[row]] = await db.promise().query(
+    const [[row]] = await connection.query(
       "SELECT api_url, api_key_encrypted, company_id, image_base_url FROM erp_connection_settings WHERE id = 1"
     );
     return row;
@@ -32,8 +32,8 @@ async function readSettings() {
   }
 }
 
-async function getErpSettings(includeKey = false) {
-  const row = await readSettings();
+async function getErpSettings(includeKey = false, connection = db.promise()) {
+  const row = await readSettings(connection);
   return {
     apiUrl: row?.api_url ?? config.ERP.STOCK_API_URL,
     companyId: row?.company_id ?? config.ERP.COMPANY_ID,

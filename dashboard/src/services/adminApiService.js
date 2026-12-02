@@ -118,6 +118,9 @@ export const getErpSettings = () =>
 export const saveErpSettings = (settings) =>
   axiosInstance.put("/settings/erp", settings).then((r) => r.data);
 
+export const checkErpConnection = () =>
+  axiosInstance.post("/settings/erp/check").then((r) => r.data);
+
 export const syncErpStock = () =>
   axiosInstance.post("/settings/erp/sync").then((r) => r.data);
 

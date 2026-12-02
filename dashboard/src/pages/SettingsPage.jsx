@@ -8,6 +8,7 @@ import {
   updateAppSettings,
   getErpSettings,
   saveErpSettings,
+  checkErpConnection,
   syncErpStock,
 } from "../services/adminApiService";
 import { isAuthenticated, getAdminToken } from "../utils/authUtils";
@@ -51,12 +52,17 @@ const SettingsPage = () => {
     setErpAction(action);
     setErpError("");
     try {
+      if (action === "check") {
+        await checkErpConnection();
+        showSuccessToast("Saved ERP connection verified.");
+        return;
+      }
       const saved = await saveErpSettings({ ...erp, apiKey: erpKey });
       setErp(saved);
       setErpKey("");
       if (action === "sync") {
         const result = await syncErpStock();
-        showSuccessToast(`ERP sync complete. ${result.inserted} added, ${result.updated} updated, ${result.removedFromFeed} removed from stock, ${result.manualSkuConflicts} existing SKUs skipped.`);
+        showSuccessToast(`ERP sync complete. ${result.inserted} added, ${result.updated} updated, ${result.manualSkuConflicts} existing SKUs skipped.`);
       } else {
         showSuccessToast("ERP settings saved.");
       }
@@ -235,6 +241,9 @@ const SettingsPage = () => {
             <div className="settings-actions erp-settings__actions">
               <Button onClick={() => handleErpAction("save")} disabled={Boolean(erpAction)}>
                 {erpAction === "save" ? "Saving…" : "Save ERP settings"}
+              </Button>
+              <Button variant="secondary" onClick={() => handleErpAction("check")} disabled={Boolean(erpAction)}>
+                {erpAction === "check" ? "Checking…" : "Test saved connection"}
               </Button>
               <Button variant="secondary" onClick={() => handleErpAction("sync")} disabled={Boolean(erpAction)}>
                 {erpAction === "sync" ? "Syncing…" : "Save and sync stock"}

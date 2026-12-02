@@ -3,6 +3,7 @@ const sharp = require("sharp");
 const path = require("path");
 const fs = require("fs");
 const imageProcessingService = require("../services/imageProcessingService");
+const { parseProductImages, withProductImages } = require("../utils/productImages");
 
 const multer = require("multer");
 const xlsx = require("xlsx");
@@ -94,6 +95,7 @@ async function createProduct(req, res) {
       res.status(201).json({
         message: "Product created successfully",
         productId: productId,
+        images: parseProductImages(product.image),
       });
     });
   } catch (error) {
@@ -115,7 +117,7 @@ function getAllProducts(req, res) {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
-      res.json(results);
+      res.json(results.map(withProductImages));
     });
   } else {
     // Admin request - show all products including stock status
@@ -123,7 +125,7 @@ function getAllProducts(req, res) {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
-      res.json(results);
+      res.json(results.map(withProductImages));
     });
   }
 }
@@ -145,7 +147,7 @@ function getProductBySku(req, res) {
       return res.status(404).json({ error: "Product not found" });
     }
 
-    res.json(results[0]);
+    res.json(withProductImages(results[0]));
   });
 }
 
@@ -184,25 +186,9 @@ function getProductById(req, res) {
       });
     }
 
-    // Process product images
-    let images = [];
-    if (product.image) {
-      try {
-        images = JSON.parse(product.image);
-        if (!Array.isArray(images)) {
-          images = [product.image];
-        }
-      } catch (e) {
-        images = [product.image];
-      }
-    }
-
     res.json({
       success: true,
-      data: {
-        ...product,
-        images: images,
-      },
+      data: withProductImages(product),
     });
   });
 }
@@ -377,6 +363,7 @@ function deleteProductImage(req, res) {
 // existing .webp, then a processed .webp, finally the original upload. Returns
 // the product augmented with processed/original/primary image URLs.
 function withResolvedImageUrls(product) {
+  product = withProductImages(product);
   let processedImageUrl = null;
   let originalImageUrl = null;
   let finalImageUrl = null;

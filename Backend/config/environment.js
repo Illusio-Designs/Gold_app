@@ -60,6 +60,8 @@ const config = {
     STOCK_API_URL: process.env.RG_API_URL || "",
     API_KEY: process.env.RG_API_KEY || "",
     COMPANY_ID: process.env.RG_COMPANY_ID || 1,
+    INITIAL_SYNC_DATE: process.env.RG_INITIAL_SYNC_DATE || "2026-07-28 09:00:00",
+    TIME_ZONE: process.env.RG_TIME_ZONE || "Asia/Kolkata",
     // Optional override if product images are served from a different host/port
     // than the API (e.g. "http://183.83.240.52:8080"). Blank = same host as API.
     IMAGE_BASE_URL: process.env.RG_IMAGE_BASE_URL || "",

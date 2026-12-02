@@ -1,4 +1,5 @@
 const { db } = require("../config/db");
+const { withProductImages } = require("../utils/productImages");
 
 // Search through categories and products
 function searchAll(req, res) {
@@ -126,24 +127,7 @@ function searchAll(req, res) {
             });
           }
 
-          // Process product images
-          const processedProducts = products.map((product) => {
-            let images = [];
-            if (product.image) {
-              try {
-                images = JSON.parse(product.image);
-                if (!Array.isArray(images)) {
-                  images = [product.image];
-                }
-              } catch (e) {
-                images = [product.image];
-              }
-            }
-            return {
-              ...product,
-              images: images,
-            };
-          });
+          const processedProducts = products.map(withProductImages);
 
           res.json({
             success: true,
@@ -308,24 +292,7 @@ function searchProducts(req, res) {
       });
     }
 
-    // Process product images
-    const processedResults = results.map((product) => {
-      let images = [];
-      if (product.image) {
-        try {
-          images = JSON.parse(product.image);
-          if (!Array.isArray(images)) {
-            images = [product.image];
-          }
-        } catch (e) {
-          images = [product.image];
-        }
-      }
-      return {
-        ...product,
-        images: images,
-      };
-    });
+    const processedResults = results.map(withProductImages);
 
     res.json({
       success: true,
