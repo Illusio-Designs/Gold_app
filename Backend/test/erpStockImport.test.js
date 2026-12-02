@@ -14,7 +14,7 @@ test("ERP connection check and incremental stock import", async (t) => {
   const row = {
     TagNo: "ERP-1", TagID: 1, ItemGroupID: 2, GroupName: "Rings",
     ItemName: "18K Ring", IsStock: true, lastupdatedate: updateDate, HasTagImage: true,
-    imageurl: "/Images/TagImage/old.jpg",
+    imageurl: "/Images/TagImage/first.Jpg",
     Images: ["/Images/TagImage/first.jpg", "/Images/TagImage/second.jpg", "/other/first.jpg"],
   };
 
@@ -100,7 +100,7 @@ test("ERP connection check and incremental stock import", async (t) => {
   assert.equal(checkpoint, updateDate);
   const update = events.find(({ sql }) => sql.startsWith("UPDATE products SET"));
   const savedImages = JSON.parse(update.params[2]);
-  assert.deepEqual(savedImages.map((image) => image.split("path=").at(-1)), ["first.jpg", "second.jpg", legacyPhoto]);
+  assert.deepEqual(savedImages.map((image) => image.split("path=").at(-1)), ["first.Jpg", "second.jpg", legacyPhoto]);
   assert.deepEqual(withProductImages({ image: update.params[2] }), { image: savedImages[0], images: savedImages });
 
   events.length = 0;

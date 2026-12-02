@@ -23,12 +23,9 @@ function stockRows({ status, data }) {
 function readImages(row) {
   const imageFlag = row.HasTagImage;
   if ([false, 0, "0"].includes(imageFlag)) return [];
-  const source = Array.isArray(row.Images) && row.Images.length
-    ? row.Images
-    : row.imageurl;
-  if (source == null && ![true, 1, "1"].includes(imageFlag)) return null;
-
-  const paths = Array.isArray(source) ? source : [source];
+  const additional = Array.isArray(row.Images) ? row.Images : [];
+  const paths = [row.imageurl, ...additional];
+  if (paths.every((path) => path == null) && ![true, 1, "1"].includes(imageFlag)) return null;
   const base = config.BASE_URLS.PRODUCTION.replace(/\/+$/, "");
   const fileNames = paths.flatMap((value) => {
     const path = typeof value === "string" ? value : value?.imageurl ?? value?.url ?? value?.path;
@@ -37,7 +34,11 @@ function readImages(row) {
     return name && !name.includes("..") ? [name] : [];
   });
   if (!fileNames.length && [true, 1, "1"].includes(imageFlag)) return null;
-  return [...new Set(fileNames)].map((name) => `${base}${ERP_IMAGE_PATH}?path=${encodeURIComponent(name)}`);
+  const uniqueNames = new Map();
+  for (const name of fileNames) {
+    if (!uniqueNames.has(name.toLowerCase())) uniqueNames.set(name.toLowerCase(), name);
+  }
+  return [...uniqueNames.values()].map((name) => `${base}${ERP_IMAGE_PATH}?path=${encodeURIComponent(name)}`);
 }
 
 function productImages(existing, imported) {
