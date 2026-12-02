@@ -7,8 +7,13 @@ const socketService = require("../services/socketService");
 
 // Get all active categories
 function getAllCategories(req, res) {
-  const sql =
-    "SELECT * FROM categories WHERE status = 'active' ORDER BY name";
+  const sql = req.query.withProducts === '1'
+    ? `SELECT c.* FROM categories c WHERE c.status = 'active'
+       AND EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id
+         AND p.status = 'active' AND p.stock_status != 'out_of_stock'
+         AND p.image IS NOT NULL AND p.image NOT IN ('', '[]', 'null'))
+       ORDER BY c.name`
+    : "SELECT * FROM categories WHERE status = 'active' ORDER BY name";
 
   db.query(sql, (err, results) => {
     if (err) {

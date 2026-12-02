@@ -263,6 +263,14 @@ const Orders = () => {
     <View style={styles.container}>
       <CustomHeader title="My Orders" showBack={false} />
       
+      <View style={styles.overview}>
+        <Text style={styles.overviewEyebrow}>YOUR PURCHASES</Text>
+        <Text style={styles.overviewTitle}>Orders</Text>
+        <Text style={styles.overviewSubtitle}>
+          {combinedOrders.length} {combinedOrders.length === 1 ? 'order' : 'orders'} · Track every update in one place
+        </Text>
+      </View>
+
       {/* Order Status Tabs */}
       <ScrollView
         horizontal
@@ -536,6 +544,15 @@ const styles = StyleSheet.create({
   tabCountTextInactive: {
     color: '#5D0829',
   },
+  overview: {
+    backgroundColor: '#5D0829',
+    paddingHorizontal: 24,
+    paddingTop: 18,
+    paddingBottom: 22,
+  },
+  overviewEyebrow: { color: '#E7BD89', fontSize: 10, fontWeight: '700', letterSpacing: 2 },
+  overviewTitle: { color: '#FFFFFF', fontSize: 29, fontWeight: '700', marginTop: 7 },
+  overviewSubtitle: { color: '#F2DCE4', fontSize: 13, marginTop: 5 },
   cardsContent: {
     paddingTop: 16,
     paddingBottom: 40,
@@ -543,10 +560,12 @@ const styles = StyleSheet.create({
   },
   orderCard: {
     backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 20,
-    padding: 16,
-    shadowColor: '#000',
+    borderRadius: 18,
+    marginBottom: 14,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: '#F0E4E8',
+    shadowColor: '#5D0829',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -567,12 +586,12 @@ const styles = StyleSheet.create({
   orderId: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2c3e50',
+    color: '#5D0829',
     marginBottom: 4,
   },
   orderDate: {
     fontSize: 12,
-    color: '#7f8c8d',
+    color: '#806E75',
   },
   customTag: {
     marginLeft: 8,

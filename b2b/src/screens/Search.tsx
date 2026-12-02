@@ -25,7 +25,7 @@ import { Search01Icon } from '@hugeicons/core-free-icons';
 import { EmptyState, AnimatedSearchBar } from '../components/ui';
 import { resolveCategoryIcon } from '../utils/categoryIcons';
 import Toast from 'react-native-toast-message';
-import { useRealtimeData } from '../hooks/useRealtimeData';
+import { getProductImageUrl } from '../utils/imageUtils';
 
 type RootStackParamList = {
   Product: { category?: string };
@@ -34,7 +34,6 @@ type RootStackParamList = {
 };
 
 const FILTERS = ['All', 'Categories', 'Products'];
-const RECENT = ['Earring', 'Ring', 'Necklace', 'Bracelet'];
 
 interface SearchResult {
   type: 'category' | 'product';
@@ -57,123 +56,57 @@ interface SearchResult {
 const Search = () => {
   const [search, setSearch] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('All');
-  const [recent, setRecent] = useState(RECENT);
   const [refreshing, setRefreshing] = useState(false);
   const [searched, setSearched] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   
-  // Debounce timer ref
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const requestId = useRef(0);
 
-  // Custom search function for real-time updates
-  const performSearchWithFilter = async (options: { query?: string; filter?: string }) => {
-    const searchText = options?.query || '';
-    const filter = options?.filter || 'All';
-    
-    if (!searchText || !searchText.trim()) {
-      return { data: [] };
-    }
-
+  const runSearch = useCallback(async (query: string, filter: string, id: number) => {
+    setLoading(true);
+    setError(false);
     try {
-      let response;
-      
-      switch (filter) {
-        case 'Categories':
-          response = await searchCategories(searchText);
-          break;
-        case 'Products':
-          response = await searchProducts(searchText);
-          break;
-        default:
-          response = await searchAll(searchText);
-          break;
-      }
-      
-      return response;
-    } catch (error) {
-      console.error('Search error:', error);
-      throw error;
+      const response = filter === 'Categories'
+        ? await searchCategories(query)
+        : filter === 'Products' ? await searchProducts(query) : await searchAll(query);
+      const data = response?.data;
+      const results = Array.isArray(data)
+        ? data.map((item: any) => ({ ...item, type: filter === 'Categories' ? 'category' : 'product' }))
+        : [...(data?.categories || []), ...(data?.products || [])];
+      if (id === requestId.current) setSearchResults(results);
+    } catch (e) {
+      if (id === requestId.current) setError(true);
+    } finally {
+      if (id === requestId.current) setLoading(false);
     }
-  };
-
-  // Use real-time data hook for search results
-  const { data: searchResponse, loading, error, refresh } = (useRealtimeData(
-    'search',
-    { query: search, filter: selectedFilter },
-    search ? performSearchWithFilter : undefined,
-    [search, selectedFilter]
-  ) as any);
-
-  // Extract search results from response
-  const searchResults = searchResponse?.data || searchResponse || [];
-
-  const removeRecent = (item: string) => {
-    setRecent(recent.filter(r => r !== item));
-  };
-
-  const performSearch = useCallback(async (text: string) => {
-    if (!text.trim()) {
-      setSearched(false);
-      return;
-    }
-
-    setSearched(true);
-    
-    // Show loading toast
   }, []);
 
-  // Handle pull-to-refresh
+  useEffect(() => {
+    const query = search.trim();
+    const id = ++requestId.current;
+    if (!query) {
+      setSearchResults([]);
+      setSearched(false);
+      setLoading(false);
+      setError(false);
+      return;
+    }
+    setSearched(true);
+    const timer = setTimeout(() => runSearch(query, selectedFilter, id), 400);
+    return () => clearTimeout(timer);
+  }, [search, selectedFilter, runSearch]);
+
   const onRefresh = async () => {
     if (!search.trim()) return;
-    
     setRefreshing(true);
-    try {
-      await refresh();
-    } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Refresh Failed',
-        text2: 'Could not update search results',
-        position: 'top',
-        visibilityTime: 2000
-      });
-    } finally {
-      setRefreshing(false);
-    }
+    await runSearch(search.trim(), selectedFilter, ++requestId.current);
+    setRefreshing(false);
   };
 
-  // Debounced search effect
-  useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-
-    if (search.trim()) {
-      debounceTimerRef.current = setTimeout(() => {
-        performSearch(search);
-      }, 500);
-    } else {
-      setSearched(false);
-    }
-
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, [search, performSearch]);
-
-  const handleFilterChange = (filter: string) => {
-    setSelectedFilter(filter);
-    if (search.trim()) {
-      performSearch(search);
-    }
-  };
-
-  const handleRecentPress = (item: string) => {
-    setSearch(item);
-    performSearch(item);
-  };
+  const handleFilterChange = (filter: string) => setSelectedFilter(filter);
 
   const handleResultPress = (result: SearchResult) => {
     if (result.type === 'category') {
@@ -203,9 +136,9 @@ const Search = () => {
           </View>
         ) : item.image ? (
           <Image
-            source={{ uri: item.image }}
+            source={{ uri: getProductImageUrl(item.image) || item.image, cache: 'force-cache' }}
             style={styles.resultImage}
-            resizeMode="cover"
+            resizeMode="contain"
           />
         ) : (
           <View style={[styles.resultImage, styles.placeholderImage]}>
@@ -253,14 +186,9 @@ const Search = () => {
     </TouchableOpacity>
   );
 
-  // Show screen loader when initially loading
-  if (loading && !searched) {
-    return null;
-  }
-
   return (
     <View style={styles.container}>
-      <CustomHeader title="Search" timer={true} />
+      <CustomHeader title="Search" />
       
       {/* Search Bar — same premium bar as Home, in editable mode */}
       <View style={styles.searchContainer}>
@@ -270,7 +198,7 @@ const Search = () => {
           value={search}
           onChangeText={setSearch}
           placeholder="Search for products or categories…"
-          onSubmitEditing={() => performSearch(search)}
+          onSubmitEditing={() => runSearch(search.trim(), selectedFilter, ++requestId.current)}
         />
       </View>
 
@@ -295,30 +223,6 @@ const Search = () => {
         ))}
       </View>
 
-      {/* Recent Searches */}
-      {!searched && recent.length > 0 && (
-        <View style={styles.recentContainer}>
-          <Text style={styles.recentTitle}>Recent Searches</Text>
-          <View style={styles.recentTags}>
-            {recent.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                style={styles.recentTag}
-                onPress={() => handleRecentPress(item)}
-              >
-                <Text style={styles.recentTagText}>{item}</Text>
-                <TouchableOpacity
-                  style={styles.removeButton}
-                  onPress={() => removeRecent(item)}
-                >
-                  <Text style={styles.removeButtonText}>×</Text>
-                </TouchableOpacity>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-      )}
-
       {/* Search Results */}
       {searched && (
         <View style={styles.resultsContainer}>
@@ -332,7 +236,7 @@ const Search = () => {
           ) : error ? (
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>Search failed</Text>
-              <TouchableOpacity style={styles.retryButton} onPress={refresh}>
+              <TouchableOpacity style={styles.retryButton} onPress={onRefresh}>
                 <Text style={styles.retryButtonText}>Retry</Text>
               </TouchableOpacity>
             </View>

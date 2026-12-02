@@ -60,14 +60,21 @@ export async function registerDeviceToken(): Promise<string | null> {
     const authToken = await AsyncStorage.getItem('accessToken');
     if (!authToken) return null; // only register for logged-in users
 
+    if (Platform.OS === 'ios') {
+      await inst.registerDeviceForRemoteMessages();
+      // FCM cannot deliver to a closed iOS app until APNs has issued a token.
+      for (let attempt = 0; attempt < 10; attempt++) {
+        if (await inst.getAPNSToken()) break;
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      if (!(await inst.getAPNSToken())) return null;
+    }
     const token = await inst.getToken();
     if (!token) return null;
 
-    const stored = await AsyncStorage.getItem('fcmToken');
-    if (stored !== token) {
-      await registerFcmToken(token, Platform.OS, authToken);
-      await AsyncStorage.setItem('fcmToken', token);
-    }
+    // Re-register each launch; the backend may have lost the prior token.
+    await registerFcmToken(token, Platform.OS, authToken);
+    await AsyncStorage.setItem('fcmToken', token);
     return token;
   } catch (e) {
     return null;

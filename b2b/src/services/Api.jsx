@@ -126,9 +126,9 @@ export const checkUserExists = async data => {
 };
 
 // ✅ Get categories
-export const getCategories = async () => {
+export const getCategories = async (withProducts = false) => {
   try {
-    const response = await axios.get(`${BASE_URL}/categories`);
+    const response = await axios.get(`${BASE_URL}/categories`, { params: withProducts ? { withProducts: 1 } : {} });
 
     // Check if response has data property or if it's directly an array
     if (response.data && Array.isArray(response.data)) {
@@ -156,7 +156,7 @@ export const getCategories = async () => {
 export const getApprovedCategoriesForUser = async (userId, token) => {
   try {
     // With Request-for-Login removed, approved categories = all categories.
-    return await getCategories();
+    return await getCategories(true);
   } catch (error) {
     console.error('❌ getApprovedCategoriesForUser error:', error);
     throw error.response?.data || { error: error.message };

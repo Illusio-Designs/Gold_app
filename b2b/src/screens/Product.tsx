@@ -54,6 +54,8 @@ const Product = () => {
   const [hasMoreProducts, setHasMoreProducts] = useState(true);
   const [loadingMoreProducts, setLoadingMoreProducts] = useState(false);
   const loadingMoreRef = useRef(false);
+  const loadedCategoryRef = useRef<number | null>(null);
+  const productsRequestRef = useRef(0);
   
   // Debug error state changes
   useEffect(() => {
@@ -153,17 +155,25 @@ const Product = () => {
 
   // Load a single server page. The list only renders nearby cards.
   const loadProducts = async () => {
+    const request = ++productsRequestRef.current;
     try {
-      setProductsLoading(true);
+      const categoryChanged = loadedCategoryRef.current !== categoryId;
+      if (categoryChanged) {
+        setProducts([]);
+        setProductsLoading(true);
+      } else {
+        setProductsLoading(products.length === 0);
+      }
       setProductsError(null);
       const response = await getProductPage(0, 24, isValidCategoryId ? categoryId : undefined);
+      if (request !== productsRequestRef.current) return;
+      loadedCategoryRef.current = categoryId;
       setProducts(response.data || []);
       setHasMoreProducts(!!response.pagination?.hasMore);
     } catch (err) {
-      setProductsError(err);
-      setProducts([]);
+      if (request === productsRequestRef.current) setProductsError(err);
     } finally {
-      setProductsLoading(false);
+      if (request === productsRequestRef.current) setProductsLoading(false);
     }
   };
 
@@ -429,12 +439,12 @@ const Product = () => {
       ) : null}
 
       {/* Product grid */}
-      {productsLoading ? (
+      {productsLoading && products.length === 0 ? (
         <ScrollView contentContainerStyle={{ paddingTop: 16 }} showsVerticalScrollIndicator={false}>
           <ProductGridSkeleton count={6} />
         </ScrollView>
-      ) : (error && !filteredProducts.length) ? (
-        <Text style={styles.errorText}>{error}</Text>
+      ) : (productsError && !products.length) ? (
+        <Text style={styles.errorText}>Could not load products. Pull down to retry.</Text>
       ) : filteredProducts.length === 0 ? (
         <Text style={styles.noProductsText}>No products found in this category.</Text>
       ) : (

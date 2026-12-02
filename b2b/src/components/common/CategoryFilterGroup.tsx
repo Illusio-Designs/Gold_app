@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
 import { isSmallScreen, isMediumScreen, isLargeScreen } from '../../utils/responsive';
 
 type CategoryFilterGroupProps = {
@@ -23,7 +23,7 @@ const CategoryFilterGroup = ({ onSelect, selected = 'all', style, categories = [
   }
 
   return (
-    <View style={[styles.container, style]}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={style} contentContainerStyle={styles.container}>
       {allCategories.map((cat, idx) => {
         // For "All" button, use 'all', for others use category name
         const categoryValue = cat.id === 0 ? 'all' : cat.name.toLowerCase();
@@ -40,7 +40,7 @@ const CategoryFilterGroup = ({ onSelect, selected = 'all', style, categories = [
           </TouchableOpacity>
         );
       })}
-    </View>
+    </ScrollView>
   );
 };
 
@@ -88,4 +88,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CategoryFilterGroup; 
+export default CategoryFilterGroup;

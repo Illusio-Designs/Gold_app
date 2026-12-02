@@ -133,9 +133,12 @@ export const ShimmerImage: React.FC<ShimmerImageProps> = ({
       )}
       <Animated.Image
         {...(rest as any)}
+        source={(rest.source as any)?.uri
+          ? { ...(rest.source as any), cache: 'force-cache' }
+          : rest.source}
         onLoadEnd={e => {
           reveal();
-          onLoadEnd?.(e as any);
+          onLoadEnd?.();
         }}
         onError={e => {
           reveal();
