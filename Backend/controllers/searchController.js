@@ -1,5 +1,5 @@
 const { db } = require("../config/db");
-const { withProductImages } = require("../utils/productImages");
+const { hasProductImages, withProductImages } = require("../utils/productImages");
 
 // Search through categories and products
 function searchAll(req, res) {
@@ -127,16 +127,17 @@ function searchAll(req, res) {
             });
           }
 
-          const processedProducts = products.map(withProductImages);
+          const visibleProducts = isFrontendRequest ? products.filter(hasProductImages) : products;
+          const processedProducts = visibleProducts.map(withProductImages);
 
           res.json({
             success: true,
             data: {
               categories: categories,
               products: processedProducts,
-              totalResults: categories.length + products.length,
+            totalResults: categories.length + processedProducts.length,
               categoryCount: categories.length,
-              productCount: products.length,
+            productCount: processedProducts.length,
             },
             searchQuery: query,
           });
@@ -292,7 +293,8 @@ function searchProducts(req, res) {
       });
     }
 
-    const processedResults = results.map(withProductImages);
+    const visibleResults = isFrontendRequest ? results.filter(hasProductImages) : results;
+    const processedResults = visibleResults.map(withProductImages);
 
     res.json({
       success: true,

@@ -3,7 +3,7 @@ const sharp = require("sharp");
 const path = require("path");
 const fs = require("fs");
 const imageProcessingService = require("../services/imageProcessingService");
-const { parseProductImages, withProductImages } = require("../utils/productImages");
+const { hasProductImages, parseProductImages, withProductImages } = require("../utils/productImages");
 
 const multer = require("multer");
 const xlsx = require("xlsx");
@@ -117,7 +117,7 @@ function getAllProducts(req, res) {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
-      res.json(results.map(withProductImages));
+      res.json(results.filter(hasProductImages).map(withProductImages));
     });
   } else {
     // Admin request - show all products including stock status
@@ -147,6 +147,9 @@ function getProductBySku(req, res) {
       return res.status(404).json({ error: "Product not found" });
     }
 
+    if (isStorefrontRequest(req) && !hasProductImages(results[0])) {
+      return res.status(404).json({ error: "Product not found" });
+    }
     res.json(withProductImages(results[0]));
   });
 }
@@ -177,7 +180,8 @@ function getProductById(req, res) {
     // the other app. Admin/dashboard requests (Bearer token) still see all.
     if (
       isStorefrontRequest(req) &&
-      (product.status !== "active" || product.stock_status === "out_of_stock")
+      (product.status !== "active" || product.stock_status === "out_of_stock" ||
+        !hasProductImages(product))
     ) {
       return res.status(404).json({
         success: false,
@@ -451,7 +455,8 @@ function getProductsByCategory(req, res) {
           }
 
           // Process results to include resolved image URLs
-          const processedResults = results.map(withResolvedImageUrls);
+          const visibleResults = isStorefrontRequest(req) ? results.filter(hasProductImages) : results;
+          const processedResults = visibleResults.map(withResolvedImageUrls);
 
           res.json(processedResults);
         });

@@ -17,8 +17,12 @@ function withProductImages(product) {
   return { ...product, image: images[0] ?? null, images };
 }
 
+function hasProductImages(product) {
+  return parseProductImages(product.image).length > 0;
+}
+
 function withPrimaryProductImage(row) {
   return { ...row, product_image: parseProductImages(row.product_image)[0] ?? null };
 }
 
-module.exports = { parseProductImages, withProductImages, withPrimaryProductImage };
+module.exports = { parseProductImages, hasProductImages, withProductImages, withPrimaryProductImage };

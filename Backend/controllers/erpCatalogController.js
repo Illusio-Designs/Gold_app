@@ -1,5 +1,5 @@
 const { db } = require("../config/db");
-const { withProductImages } = require("../utils/productImages");
+const { hasProductImages, withProductImages } = require("../utils/productImages");
 
 // Older B2B builds expect an object envelope and optional category filter.
 async function getCatalog(req, res) {
@@ -17,7 +17,8 @@ async function getCatalog(req, res) {
       params.push(category, category);
     }
     const [data] = await db.promise().query(sql + " ORDER BY p.created_at DESC", params);
-    return res.json({ success: true, data: data.map(withProductImages), count: data.length });
+    const visible = data.filter(hasProductImages).map(withProductImages);
+    return res.json({ success: true, data: visible, count: visible.length });
   } catch {
     return res.status(500).json({ success: false, error: "Catalog unavailable", data: [] });
   }
