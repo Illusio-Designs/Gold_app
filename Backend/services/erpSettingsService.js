@@ -52,7 +52,11 @@ function settingsError(message) {
 function validateUrl(value, defaultUrl, label) {
   try {
     const url = new URL(value);
-    const configuredOrigins = [defaultUrl, ...(process.env.RG_ALLOWED_ORIGINS || "").split(",")]
+    const configuredOrigins = [
+      config.ERP.VERIFIED_STOCK_API_URL,
+      defaultUrl,
+      ...(process.env.RG_ALLOWED_ORIGINS || "").split(","),
+    ]
       .filter((entry) => entry.trim())
       .map((entry) => new URL(entry.trim()).origin);
     if (["http:", "https:"].includes(url.protocol) && !url.username && !url.password &&

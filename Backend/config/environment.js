@@ -2,6 +2,8 @@
 // Update this file when changing IP addresses or ports
 require("dotenv").config();
 
+const verifiedErpUrl = "http://150.129.54.221:9991/Ws/API_RG_GetAllStock";
+
 const config = {
   // Server Configuration
   SERVER: {
@@ -57,7 +59,8 @@ const config = {
 
   // Server-side settings for importing ERP inventory.
   ERP: {
-    STOCK_API_URL: process.env.RG_API_URL || "",
+    STOCK_API_URL: process.env.RG_API_URL || verifiedErpUrl,
+    VERIFIED_STOCK_API_URL: verifiedErpUrl,
     API_KEY: process.env.RG_API_KEY || "",
     COMPANY_ID: process.env.RG_COMPANY_ID || 1,
     INITIAL_SYNC_DATE: process.env.RG_INITIAL_SYNC_DATE || "2026-07-28 09:00:00",
