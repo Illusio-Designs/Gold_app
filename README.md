@@ -264,6 +264,19 @@ Update API endpoints in `src/services/` files to match your backend URL.
 - `PUT /api/products/:id` - Update product
 - `DELETE /api/products/:id` - Delete product
 
+Product records returned by the list, detail, category, SKU, search, and ERP
+catalogue endpoints include an `images` array. Its entries are image references
+in display order. The array is empty when the product has no images. The
+`image` field contains the primary image for existing clients.
+
+```json
+{
+  "id": 42,
+  "image": "ring-front.webp",
+  "images": ["ring-front.webp", "ring-side.webp"]
+}
+```
+
 ### Orders
 - `GET /api/orders` - Get all orders
 - `POST /api/orders` - Create order

@@ -4,6 +4,8 @@ function parseProductImages(raw) {
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) return parsed.filter((image) => typeof image === "string" && image);
+    if (typeof parsed === "string") return parsed ? [parsed] : [];
+    if (parsed === null) return [];
   } catch {
     // Legacy products store a single unquoted filename or URL.
   }

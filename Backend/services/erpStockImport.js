@@ -28,8 +28,9 @@ function readImages(row) {
   const paths = Array.isArray(row.imageurl) ? row.imageurl : [row.imageurl];
   const base = config.BASE_URLS.PRODUCTION.replace(/\/+$/, "");
   const fileNames = paths.flatMap((value) => {
-    if (typeof value !== "string") return [];
-    const name = value.trim().split(/[?#]/)[0].split(/[\\/]/).pop();
+    const path = typeof value === "string" ? value : value?.imageurl ?? value?.url ?? value?.path;
+    if (typeof path !== "string") return [];
+    const name = path.trim().split(/[?#]/)[0].split(/[\\/]/).pop();
     return name && !name.includes("..") ? [name] : [];
   });
   if (!fileNames.length && [true, 1, "1"].includes(imageFlag)) return null;

@@ -3,7 +3,7 @@ const sharp = require("sharp");
 const path = require("path");
 const fs = require("fs");
 const imageProcessingService = require("../services/imageProcessingService");
-const { withProductImages } = require("../utils/productImages");
+const { parseProductImages, withProductImages } = require("../utils/productImages");
 
 const multer = require("multer");
 const xlsx = require("xlsx");
@@ -95,6 +95,7 @@ async function createProduct(req, res) {
       res.status(201).json({
         message: "Product created successfully",
         productId: productId,
+        images: parseProductImages(product.image),
       });
     });
   } catch (error) {
