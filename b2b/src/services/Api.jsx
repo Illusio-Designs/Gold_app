@@ -285,7 +285,7 @@ export const getProductsByCategory = async categoryId => {
 export const getProductById = async productId => {
   try {
     const response = await axios.get(`${BASE_URL}/products/${productId}`);
-    return (response.data && response.data.data) || response.data;
+    return response.data;
   } catch (error) {
     console.error('❌ getProductById error:', error);
     throw error.response?.data || { error: error.message };

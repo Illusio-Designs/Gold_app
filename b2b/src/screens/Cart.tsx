@@ -11,7 +11,6 @@ import { wp, hp } from '../utils/responsiveConfig';
 import { isSmallScreen, isMediumScreen, isLargeScreen, isShortScreen, isTallScreen, getResponsiveSpacing, getResponsiveFontSize } from '../utils/responsive';
 import ScreenLoader from '../components/common/ScreenLoader';
 import Toast from 'react-native-toast-message';
-import LoginPromptModal from '../components/common/LoginPromptModal';
 import { useLoginPrompt } from '../hooks/useLoginPrompt';
 
 const Cart = () => {
@@ -22,13 +21,13 @@ const Cart = () => {
   const [orderResult, setOrderResult] = useState<{ success: boolean; message: string; orderIds?: number[] } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const isFocused = useIsFocused();
-  const { showLoginPrompt, checkAndPromptLogin, closeLoginPrompt } = useLoginPrompt();
+  const { isLoggedIn, checkLoginStatus } = useLoginPrompt();
   
 
   // Check if user is logged in whenever screen comes into focus
   useEffect(() => {
     if (isFocused) {
-      checkAndPromptLogin();
+      checkLoginStatus();
     }
   }, [isFocused]);
 
@@ -189,6 +188,22 @@ const Cart = () => {
   // Show loading state while cart is being fetched (if needed)
   // Cart data is managed by CartContext, so we don't need separate loading state
 
+  if (isLoggedIn !== true) {
+    return (
+      <View style={styles.container}>
+        <CustomHeader title="My Cart" showCart={false} />
+        {isLoggedIn === false && (
+          <View style={styles.guestGate}>
+            <Text style={styles.guestTitle}>Sign in to view your cart</Text>
+            <Text style={styles.guestText}>Log in or register to manage your cart and place an order.</Text>
+            <Button title="Login" onPress={() => navigation.navigate('Login')} />
+            <Button title="Register" onPress={() => navigation.navigate('Register')} />
+          </View>
+        )}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <CustomHeader title="My Cart" showCart={false} />
@@ -292,18 +307,14 @@ const Cart = () => {
       </Modal>
 
 
-      {/* Login Prompt Modal */}
-      <LoginPromptModal
-        visible={showLoginPrompt}
-        onClose={closeLoginPrompt}
-        title="Login Required"
-        message="Please login to view and manage your cart"
-      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  guestGate: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  guestTitle: { fontSize: 21, fontWeight: '700', color: '#5D0829', textAlign: 'center', marginBottom: 10 },
+  guestText: { fontSize: 14, color: '#7a6a70', textAlign: 'center', marginBottom: 24 },
   container: {
     flex: 1,
     backgroundColor: '#fff',

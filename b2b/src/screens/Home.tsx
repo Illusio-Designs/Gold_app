@@ -66,7 +66,9 @@ const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'new' | 'best'>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [products, setProducts] = useState([]);
-  const [allProducts, setAllProducts] = useState([]); // Store all products
+  const [visibleProductCount, setVisibleProductCount] = useState(12);
+  const [allProducts, setAllProducts] = useState([]);
+  useEffect(() => setVisibleProductCount(12), [selectedCategory, products.length]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [userId, setUserId] = useState<number | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -468,6 +470,13 @@ const Home = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={100}
+        onScroll={({ nativeEvent }) => {
+          const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+          if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 500) {
+            setVisibleProductCount(count => Math.min(count + 12, products.length));
+          }
+        }}
       >
       {/* Slider first */}
       {slidersLoading ? (
@@ -543,7 +552,7 @@ const Home = () => {
         {productsLoading ? (
           <ProductGridSkeleton count={6} />
         ) : products.length > 0 ? (
-          products.map((product, idx) => (
+          products.slice(0, visibleProductCount).map((product, idx) => (
             <View key={(product as any).id || idx} style={productCardStyles.cardWrap}>
               <UIProductCard
                 name={(product as any).name || (product as any).sku || 'Product'}

@@ -7,7 +7,7 @@ import CustomHeader from '../components/common/CustomHeader';
 import SearchBar from '../components/common/SearchBar';
 import Filter from './Filter';
 import { getProductImageUrl } from '../utils/imageUtils';
-import { getApprovedProductsForUser, getApprovedCategoriesForUser } from '../services/Api';
+import { getApprovedProductsForUser, getProductsByCategory, getApprovedCategoriesForUser } from '../services/Api';
 import { CategoryRail, ProductCard, Button } from '../components/ui';
 import { FilterIcon } from '@hugeicons/core-free-icons';
 import ScreenLoader from '../components/common/ScreenLoader';
@@ -154,7 +154,9 @@ const Product = () => {
       setProductsLoading(true);
       setProductsError(null);
       
-      const response = await getApprovedProductsForUser(userId, accessToken);
+      const response = isValidCategoryId
+        ? await getProductsByCategory(categoryId)
+        : await getApprovedProductsForUser(userId, accessToken);
       
       if (response && response.success && response.data) {
         let filteredProducts = response.data;

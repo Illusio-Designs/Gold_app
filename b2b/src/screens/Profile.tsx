@@ -17,7 +17,6 @@ import { useNotifications } from '../context/NotificationContext';
 import { wp, hp } from '../utils/responsiveConfig';
 import { isSmallScreen, isMediumScreen, isLargeScreen, isShortScreen, isTallScreen, getResponsiveSpacing, getResponsiveFontSize } from '../utils/responsive';
 import { useNavigationLoader } from '../context/NavigationContext';
-import LoginPromptModal from '../components/common/LoginPromptModal';
 import { useLoginPrompt } from '../hooks/useLoginPrompt';
 
 const { width } = Dimensions.get('window');
@@ -33,16 +32,16 @@ const Profile = () => {
   const isFocused = useIsFocused();
   const { clearCartOnLogout } = useCart();
   const { onLogout } = useNotifications();
-  const { showLoginPrompt, checkAndPromptLogin, closeLoginPrompt } = useLoginPrompt();
+  const { isLoggedIn, checkLoginStatus } = useLoginPrompt();
 
   // Check if user is logged in whenever screen comes into focus
   useEffect(() => {
     if (isFocused) {
-      checkAndPromptLogin();
+      checkLoginStatus();
     }
   }, [isFocused]);
 
-  
+
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -63,20 +62,10 @@ const Profile = () => {
             setPhotoUri(require('../assets/img/profile/profilephoto.png'));
           }
         } else {
-          // fallback to AsyncStorage
-          const userStr = await AsyncStorage.getItem('user');
-          if (userStr) {
-            const user = JSON.parse(userStr);
-            setUserName(user.name || 'Guest');
-            if (user.image) {
-              const imgUrl = user.image.startsWith('http')
-                ? user.image
-                : `${BASE_URL.replace(/\/api$/, '')}/uploads/profile/${user.image}?t=${Date.now()}`;
-              setPhotoUri({ uri: imgUrl });
-            } else {
-              setPhotoUri(require('../assets/img/profile/profilephoto.png'));
-            }
-          }
+          setUserId(null);
+          setUserName('Guest');
+          setPhotoUri(require('../assets/img/profile/profilephoto.png'));
+
         }
       } catch (err) {
         // fallback to AsyncStorage
@@ -342,9 +331,9 @@ const Profile = () => {
     try {
       // Don't clear cart on logout - preserve for same user
       // Cart will only be cleared when a different user logs in
-      
+
       // Notification service removed as requested
-      
+
       // Clear local storage
       await AsyncStorage.removeItem('accessToken');
       await AsyncStorage.removeItem('userId');
@@ -365,7 +354,7 @@ const Profile = () => {
       // Don't clear cart on logout - preserve for same user
       await AsyncStorage.removeItem('accessToken');
       await AsyncStorage.removeItem('userId');
-      
+
       if ((navigation as any).reset) {
         (navigation as any).reset({
           index: 0,
@@ -394,6 +383,8 @@ const Profile = () => {
 
       {/* Menu Buttons */}
       <View style={styles.menuWrap}>
+      {isLoggedIn ? (
+        <>
         <TouchableOpacity
           style={styles.menuBtn}
           onPress={() => (navigation as any).navigate('EditProfile')}
@@ -422,8 +413,19 @@ const Profile = () => {
           <View style={[styles.menuIconBox, styles.menuIconBoxRed]}><HugeiconsIcon icon={Logout01Icon} size={19} color="#dc2626" strokeWidth={1.8} /></View>
           <Text style={[styles.menuText, {color: '#dc2626'}]}>Logout</Text>
         </TouchableOpacity>
+        </>
+      ) : (
+        <>
+        <TouchableOpacity style={styles.menuBtn} onPress={() => (navigation as any).navigate('Login')}>
+          <Text style={styles.menuText}>Login</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuBtn} onPress={() => (navigation as any).navigate('Register')}>
+          <Text style={styles.menuText}>Register</Text>
+        </TouchableOpacity>
+        </>
+      )}
       </View>
-      
+
       {/* App version — the installed store build */}
       <View style={styles.versionLineContainer}>
         <Text style={styles.versionLineText}>v{APP_VERSION}</Text>
@@ -431,13 +433,6 @@ const Profile = () => {
       <BrandFooter />
       </ScrollView>
 
-      {/* Login Prompt Modal */}
-      <LoginPromptModal
-        visible={showLoginPrompt}
-        onClose={closeLoginPrompt}
-        title="Login Required"
-        message="Please login to access your profile"
-      />
     </View>
   );
 };
@@ -563,4 +558,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Profile; 
+export default Profile;

@@ -17,7 +17,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import CustomHeader from '../components/common/CustomHeader';
 import SuccessOverlay from '../components/common/SuccessOverlay';
-import LoginPromptModal from '../components/common/LoginPromptModal';
 import { useLoginPrompt } from '../hooks/useLoginPrompt';
 import { createCustomOrder } from '../services/Api';
 import { Button } from '../components/ui';
@@ -134,7 +133,7 @@ const toISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSta
 const CustomOrder = () => {
   const navigation = useNavigation<any>();
   const isFocused = useIsFocused();
-  const { showLoginPrompt, checkAndPromptLogin, closeLoginPrompt } = useLoginPrompt();
+  const { isLoggedIn, checkLoginStatus } = useLoginPrompt();
 
   const [images, setImages] = useState<any[]>([]);
   const [weight, setWeight] = useState('');
@@ -147,7 +146,7 @@ const CustomOrder = () => {
   const [showSuccess, setShowSuccess] = useState(false);
 
   React.useEffect(() => {
-    if (isFocused) checkAndPromptLogin();
+    if (isFocused) checkLoginStatus();
   }, [isFocused]);
 
   const addImages = (assets: any[]) => {
@@ -198,7 +197,7 @@ const CustomOrder = () => {
       const token = await AsyncStorage.getItem('accessToken');
       const userId = await AsyncStorage.getItem('userId');
       if (!token || !userId) {
-        checkAndPromptLogin();
+        checkLoginStatus();
         return;
       }
 
@@ -231,6 +230,22 @@ const CustomOrder = () => {
       setSubmitting(false);
     }
   };
+
+  if (isLoggedIn !== true) {
+    return (
+      <View style={s.container}>
+        <CustomHeader title="Custom Order" showBack={false} />
+        {isLoggedIn === false && (
+          <View style={s.guestGate}>
+            <Text style={s.guestTitle}>Sign in to place a custom order</Text>
+            <Text style={s.guestText}>Log in or register to share your design with us.</Text>
+            <Button title="Login" onPress={() => navigation.navigate('Login')} style={s.guestButton} />
+            <Button title="Register" variant="outline" onPress={() => navigation.navigate('Register')} style={s.guestButton} />
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={s.container}>
@@ -352,13 +367,6 @@ const CustomOrder = () => {
         onConfirm={(d) => { setDeliveryDate(d); setPickerVisible(false); }}
       />
 
-      <LoginPromptModal
-        visible={showLoginPrompt}
-        onClose={closeLoginPrompt}
-        title="Login Required"
-        message="Please login to place a custom order"
-      />
-
       <SuccessOverlay
         visible={showSuccess}
         message={'Custom Order\nPlaced'}
@@ -373,6 +381,10 @@ const CustomOrder = () => {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
+  guestGate: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  guestTitle: { fontSize: 21, fontWeight: '700', color: MAROON, textAlign: 'center', marginBottom: 10 },
+  guestText: { fontSize: 14, color: MUTED, textAlign: 'center', marginBottom: 24 },
+  guestButton: { marginBottom: 12 },
   body: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 30 },
   lead: { fontSize: 12.5, color: '#7a6a70', lineHeight: 19, marginBottom: 14, fontFamily: 'GlorifyDEMO' },
   label: { fontSize: 13, color: '#2a1a20', fontWeight: '700', marginBottom: 6, fontFamily: 'GlorifyDEMO' },

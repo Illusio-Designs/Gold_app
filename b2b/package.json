@@ -1,6 +1,6 @@
 {
   "name": "Amrut",
-  "version": "0.0.1",
+  "version": "1.4.5",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
