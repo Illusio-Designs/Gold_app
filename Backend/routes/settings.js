@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { getErpSettings, saveErpSettings } = require("../services/erpSettingsService");
-const { syncStock } = require("../services/erpStockImport");
+const { checkErpConnection, syncStock } = require("../services/erpStockImport");
 const settingsController = require("../controllers/settingsController");
 const { verifyToken, requireAdmin } = require("../middlewares/auth");
 
@@ -29,6 +29,17 @@ router.put("/erp", verifyToken, requireAdmin, async (req, res) => {
     res.status(error.status === 400 ? 400 : 500).json({
       error: error.status === 400 ? error.message : "Could not save ERP settings.",
     });
+  }
+});
+
+router.post("/erp/check", verifyToken, requireAdmin, async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    await checkErpConnection();
+    res.json({ connected: true });
+  } catch (error) {
+    console.error("ERP connection check failed:", error.code || error.message);
+    res.status(502).json({ error: "ERP connection failed. Check the saved URL, key and company ID, then review the backend log." });
   }
 });
 

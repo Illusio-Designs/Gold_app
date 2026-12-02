@@ -1,4 +1,5 @@
 const { db } = require("../config/db");
+const { withPrimaryProductImage } = require("../utils/productImages");
 
 // Add item to cart
 function addToCart(cartItem, callback) {
@@ -43,7 +44,7 @@ function getUserCart(userId, callback) {
     if (err) {
       console.error("[cart.js]:", err && err.message);
     }
-    callback(err, results);
+    callback(err, results?.map(withPrimaryProductImage));
   });
 }
 
@@ -62,7 +63,7 @@ function removeFromCart(cartItemId, callback) {
     status = 'removed', updated_at = NOW() 
     WHERE id = ?`;
 
-  db.query(sql, [cartItemId], callback);
+  db.query(sql, [cartItemId], (err, results) => callback(err, results?.map(withPrimaryProductImage)));
 }
 
 // Clear user's cart

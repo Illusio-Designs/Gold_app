@@ -345,19 +345,44 @@ deployment, put the environment values in `BACKEND_ENV` so they persist across
 deploys.
 
 In **Dashboard → Settings → ERP stock connection**, enter the API key and
-company ID, then select **Save and sync stock**. The saved key is encrypted using
+company ID, select **Save ERP settings**, and then select **Test saved connection**.
+The check calls the ERP using the saved settings without changing inventory.
+The saved key is encrypted using
 `RG_SETTINGS_SECRET` or `JWT_SECRET` and the dashboard never receives the saved
 key. Keep the encryption secret stable or re-enter the key after changing it.
 An environment-provided `RG_API_KEY` is used until an admin saves a replacement.
-From the backend server, `cd Backend && npm run sync-erp-stock` runs the same
-import for scheduled jobs or large feeds.
 
-The import updates existing product rows by ERP tag ID and category rows by
-ERP group ID. The app's Collection screen already lists those categories. SKU
-conflicts are skipped, existing product IDs are retained, and a successful
-full response marks missing imported products out of stock for that company.
-A later response can restore pieces withdrawn by the ERP import. Locally sold
-or reserved pieces retain their status. Photos use the backend image proxy.
+From the backend application root in the cPanel terminal, using the Node
+binary from the cPanel Node.js application, run the connection check and an
+initial sync. Keep the environment values needed by cron in the backend
+`.env`, which the runner loads from that directory.
+
+```sh
+/absolute/path/to/node scripts/syncErpStock.js --check
+/absolute/path/to/node scripts/syncErpStock.js
+```
+
+After those commands succeed, add one recurring entry in **cPanel → Cron Jobs**.
+This example runs every 15 minutes. Replace the paths with the application's
+actual backend directory, Node binary, and a writable log outside the web root.
+
+```cron
+*/15 * * * * cd /absolute/path/to/Backend && /absolute/path/to/node scripts/syncErpStock.js >> /absolute/private/path/erp-stock-sync.log 2>&1
+```
+
+The first request sends `LastSyncDate` as `2026-07-28 09:00:00` by default.
+Set `RG_INITIAL_SYNC_DATE` before the first run to use a different cutoff.
+`RG_TIME_ZONE` defaults to `Asia/Kolkata` and is used to interpret ERP dates
+with explicit offsets. Later runs reuse the last committed ERP update time
+and replay its final second. An empty feed leaves inventory and the checkpoint
+unchanged. A MySQL lock prevents simultaneous dashboard and cron imports.
+
+The import updates products by ERP tag ID and categories by ERP group ID.
+SKU conflicts are skipped, and existing product IDs are retained. Stock
+changes apply only to products present in the incremental response. A later
+response can restore pieces withdrawn by the ERP import. Locally sold or
+reserved pieces retain their status. ERP photo URLs are stored as JSON arrays
+and served through the backend image proxy.
 
 ## 🔐 App Signing & GitHub Actions Secrets
 

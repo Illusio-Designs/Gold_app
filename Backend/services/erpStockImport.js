@@ -1,19 +1,49 @@
 const { db } = require("../config/db");
 const { config } = require("../config/environment");
-const { fetchAllStock } = require("./stockSyncService");
+const { getErpSettings } = require("./erpSettingsService");
+const { fetchStockChanges } = require("./stockSyncService");
+const { asWallClock, formatWallClock, erpWallClock, readVendorDate } = require("../utils/erpSyncDate");
+const { parseProductImages } = require("../utils/productImages");
 
 const LOCK_NAME = "amrut_erp_inventory_import";
 const RESULT_KEYS = ["lstresult", "lstResult", "LstResult", "Data", "data", "Result", "result"];
+const ERP_IMAGE_PATH = "/api/products/erp/image";
 
-function mapStockResponse({ status, data }) {
+function stockRows({ status, data }) {
+  if (status < 200 || status >= 300) {
+    throw new Error(`ERP stock API returned HTTP ${status}.`);
+  }
   const rows = Array.isArray(data)
     ? data
     : RESULT_KEYS.map((key) => data?.[key]).find(Array.isArray);
+  if (!rows) throw new Error("ERP did not return a stock list. Check the API URL, key and company ID.");
+  return rows;
+}
 
-  if (status < 200 || status >= 300 || !rows?.length) {
-    throw new Error("ERP did not return a non-empty stock list. Inventory was not changed.");
-  }
+function readImages(row) {
+  const imageFlag = row.HasTagImage;
+  if ([false, 0, "0"].includes(imageFlag)) return [];
+  if (row.imageurl == null && ![true, 1, "1"].includes(imageFlag)) return null;
 
+  const paths = Array.isArray(row.imageurl) ? row.imageurl : [row.imageurl];
+  const base = config.BASE_URLS.PRODUCTION.replace(/\/+$/, "");
+  const fileNames = paths.flatMap((value) => {
+    if (typeof value !== "string") return [];
+    const name = value.trim().split(/[?#]/)[0].split(/[\\/]/).pop();
+    return name && !name.includes("..") ? [name] : [];
+  });
+  if (!fileNames.length && [true, 1, "1"].includes(imageFlag)) return null;
+  return [...new Set(fileNames)].map((name) => `${base}${ERP_IMAGE_PATH}?path=${encodeURIComponent(name)}`);
+}
+
+function productImages(existing, imported) {
+  const images = parseProductImages(existing);
+  if (imported === null) return JSON.stringify(images);
+  const manualImages = images.filter((image) => !image.includes(`${ERP_IMAGE_PATH}?path=`));
+  return JSON.stringify([...new Set([...imported, ...manualImages])]);
+}
+
+function mapStockRows(rows) {
   const byTag = new Map();
   for (const [index, row] of rows.entries()) {
     const sku = String(row?.TagNo || row?.Barcode || "").trim();
@@ -30,16 +60,9 @@ function mapStockResponse({ status, data }) {
 
     const purity = [row.ItemName, row.GroupName, row.ItemShortName]
       .filter(Boolean).join(" ").match(/(\d{1,2})\s*(?:CT|KT|K)\b/i);
-    const imageFile = String(row.imageurl || "").split("/").pop();
-    const proxyBase = config.BASE_URLS.PRODUCTION.replace(/\/+$/, "");
-    const image = row.HasTagImage === true && imageFile
-      ? `${proxyBase}/api/products/erp/image?path=${encodeURIComponent(imageFile)}`
-      : null;
-
     const available = stock === true || stock === 1 || stock === "1";
-    const vendorDate = String(row.lastupdatedate || row.lastsyncdate || "");
-    const timestamp = Number(vendorDate.match(/^\/Date\((\d+)/)?.[1]) ||
-      Date.parse(vendorDate.replace(" ", "T") + "Z") || 0;
+    const date = vendorUpdateDate(row);
+    const timestamp = asWallClock(date) || 0;
     const label = Number(row.Label) || 0;
     const previous = byTag.get(tag);
     // Prefer the latest record. At equal timestamps prefer a stock-out over
@@ -56,7 +79,7 @@ function mapStockResponse({ status, data }) {
       category,
       group,
       name,
-      image,
+      images: readImages(row),
       netWeight: row.NetWt ?? null,
       grossWeight: row.GrossWt ?? null,
       size: row.Size1 || null,
@@ -77,6 +100,18 @@ function mapStockResponse({ status, data }) {
   return products;
 }
 
+function vendorUpdateDate(row) {
+  const { TIME_ZONE } = config.ERP;
+  return readVendorDate(row.lastupdatedate ?? row.LastUpdateDate ?? row.LastUpdatedDate, TIME_ZONE) ||
+    readVendorDate(row.lastsyncdate ?? row.LastSyncDate, TIME_ZONE);
+}
+
+async function checkErpConnection() {
+  const settings = await getErpSettings(true);
+  const cutoff = erpWallClock(Date.now(), config.ERP.TIME_ZONE);
+  stockRows(await fetchStockChanges(cutoff, settings));
+}
+
 async function syncStock() {
   const connection = await db.promise().getConnection();
   let locked = false;
@@ -85,9 +120,48 @@ async function syncStock() {
     locked = lock.acquired === 1;
     if (!locked) throw new Error("Another ERP stock import is running.");
 
-    const response = await fetchAllStock();
-    const products = mapStockResponse(response);
-    const companyId = response.companyId;
+    const settings = await getErpSettings(true, connection);
+    const companyId = Number(settings.companyId);
+    const initialDate = config.ERP.INITIAL_SYNC_DATE;
+    if (!Number.isFinite(asWallClock(initialDate))) {
+      throw new Error("RG_INITIAL_SYNC_DATE must use YYYY-MM-DD HH:mm:ss.");
+    }
+    const startedAt = erpWallClock(Date.now(), config.ERP.TIME_ZONE);
+    if (initialDate > startedAt) throw new Error("RG_INITIAL_SYNC_DATE cannot be in the future.");
+
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS erp_stock_sync_state (
+        company_id INT PRIMARY KEY,
+        last_sync_date CHAR(19) NOT NULL
+      ) ENGINE=InnoDB`);
+    const [[state]] = await connection.query(
+      "SELECT last_sync_date FROM erp_stock_sync_state WHERE company_id = ?", [companyId]
+    );
+    const previousDate = state?.last_sync_date ?? initialDate;
+    const previousTime = asWallClock(previousDate);
+    if (!Number.isFinite(previousTime) || previousDate > startedAt) {
+      throw new Error("The saved ERP sync date is invalid.");
+    }
+
+    // Replay the checkpoint second to cover multiple records sharing a timestamp.
+    const lastSyncDate = state ? formatWallClock(previousTime - 1000) : initialDate;
+    const rows = stockRows(await fetchStockChanges(lastSyncDate, settings));
+    const products = mapStockRows(rows);
+    const stats = { received: products.length, inserted: 0, updated: 0, manualSkuConflicts: 0,
+      removedFromFeed: 0, lastSyncDate, checkpoint: previousDate };
+    if (!products.length) return stats;
+
+    // A response without reliable vendor timestamps can be applied safely but
+    // must not move the checkpoint past changes that have not been seen.
+    let nextDate = previousDate;
+    for (const row of rows) {
+      const date = vendorUpdateDate(row);
+      if (!date) {
+        nextDate = previousDate;
+        break;
+      }
+      if (date > nextDate && date <= startedAt) nextDate = date;
+    }
     await connection.query(`
       CREATE TABLE IF NOT EXISTS erp_imported_products (
         product_id INT PRIMARY KEY,
@@ -110,12 +184,9 @@ async function syncStock() {
     await connection.beginTransaction();
     try {
       const categoryIds = new Map();
-      const seen = new Set();
-      const stats = { received: products.length, inserted: 0, updated: 0, manualSkuConflicts: 0, removedFromFeed: 0 };
-
       for (const product of products) {
         const [[existing]] = await connection.query(`
-          SELECT p.id, p.stock_status, ep.withdrawn_by_erp
+          SELECT p.id, p.image, p.stock_status, ep.withdrawn_by_erp
           FROM erp_imported_products ep JOIN products p ON p.id = ep.product_id
           WHERE ep.company_id = ? AND ep.erp_tag = ? FOR UPDATE`, [companyId, product.tag]);
         const [[skuOwner]] = await connection.query(
@@ -123,7 +194,10 @@ async function syncStock() {
         );
         if (skuOwner && skuOwner.id !== existing?.id) {
           stats.manualSkuConflicts++;
-          if (existing) seen.add(existing.id);
+          // Keep unresolved conflicts in the replay window. They can be
+          // imported once the conflicting catalogue SKU is corrected.
+          const conflictDate = formatWallClock(product.timestamp);
+          if (conflictDate < nextDate) nextDate = conflictDate > previousDate ? conflictDate : previousDate;
           continue;
         }
 
@@ -148,7 +222,7 @@ async function syncStock() {
           }
         }
 
-        const values = [categoryIds.get(product.group), product.name, product.image,
+        const values = [categoryIds.get(product.group), product.name, productImages(existing?.image, product.images),
           product.netWeight, product.grossWeight, product.size, product.purity,
           product.pieces, product.markAmount];
 
@@ -171,7 +245,6 @@ async function syncStock() {
             "UPDATE erp_imported_products SET withdrawn_by_erp = ? WHERE product_id = ?",
             [Boolean(withdrawn), existing.id]
           );
-          seen.add(existing.id);
           stats.updated++;
         } else {
           const [created] = await connection.query(`
@@ -182,24 +255,18 @@ async function syncStock() {
           await connection.query(`
             INSERT INTO erp_imported_products (product_id, company_id, erp_tag, withdrawn_by_erp)
             VALUES (?, ?, ?, ?)`, [created.insertId, companyId, product.tag, !product.available]);
-          seen.add(created.insertId);
           stats.inserted++;
         }
       }
 
-      const [availableImports] = await connection.query(`
-        SELECT p.id FROM products p
-        INNER JOIN erp_imported_products ep ON ep.product_id = p.id
-        WHERE ep.company_id = ? AND p.stock_status = 'available' FOR UPDATE`, [companyId]);
-      for (const { id } of availableImports) {
-        if (seen.has(id)) continue;
+      if (nextDate > previousDate) {
         await connection.query(`
-          UPDATE products p JOIN erp_imported_products ep ON ep.product_id = p.id
-          SET p.stock_status = 'out_of_stock', ep.withdrawn_by_erp = TRUE WHERE p.id = ?`, [id]);
-        stats.removedFromFeed++;
+          INSERT INTO erp_stock_sync_state (company_id, last_sync_date) VALUES (?, ?)
+          ON DUPLICATE KEY UPDATE last_sync_date = VALUES(last_sync_date)`, [companyId, nextDate]);
       }
 
       await connection.commit();
+      stats.checkpoint = nextDate;
       return stats;
     } catch (error) {
       await connection.rollback();
@@ -214,4 +281,4 @@ async function syncStock() {
   }
 }
 
-module.exports = { syncStock };
+module.exports = { syncStock, checkErpConnection };

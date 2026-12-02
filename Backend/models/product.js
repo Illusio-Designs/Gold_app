@@ -1,17 +1,6 @@
 const { db } = require("../config/db");
 
-// Parse a product's stored `image` column, which may be a JSON array of
-// filenames or a single filename string. Always returns an array (empty when
-// there is no image).
-function parseProductImages(raw) {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [raw];
-  } catch (e) {
-    return [raw];
-  }
-}
+const { parseProductImages } = require("../utils/productImages");
 
 // Create new product
 function createProduct(product, callback) {
@@ -110,14 +99,7 @@ function deleteProductImage(productId, imageIndex, callback) {
 
     // Update product with new images array
     const updateSql = "UPDATE products SET image = ? WHERE id = ?";
-    const newImageValue =
-      currentImages.length === 0
-        ? null
-        : currentImages.length === 1
-        ? currentImages[0]
-        : JSON.stringify(currentImages);
-
-    db.query(updateSql, [newImageValue, productId], callback);
+    db.query(updateSql, [JSON.stringify(currentImages), productId], callback);
   });
 }
 
@@ -140,7 +122,7 @@ function getProductById(id, callback) {
 // Update product
 function updateProduct(id, product, callback) {
   const sql = `UPDATE products SET 
-    category_id = ?, name = ?, image = ?, net_weight = ?, gross_weight = ?, size = ?, attributes = ?, sku = ?, purity = ?, pieces = ?, mark_amount = ?
+    category_id = ?, name = ?, image = COALESCE(?, image), net_weight = ?, gross_weight = ?, size = ?, attributes = ?, sku = ?, purity = ?, pieces = ?, mark_amount = ?
     WHERE id = ?`;
   const values = [
     product.category_id,

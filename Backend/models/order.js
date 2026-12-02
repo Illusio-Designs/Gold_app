@@ -1,5 +1,6 @@
 const { db } = require("../config/db");
 const productModel = require("./product");
+const { withPrimaryProductImage } = require("../utils/productImages");
 
 // Derived order number: <CHANNEL>-<6-hex hash of id>. The hash is
 // (id * odd-constant) mod 2^24 — a bijection, so it's unique + non-sequential.
@@ -144,7 +145,7 @@ function getAllOrders(callback) {
     LEFT JOIN products p ON o.product_id = p.id
     ORDER BY o.created_at DESC
   `;
-  db.query(sql, callback);
+  db.query(sql, (err, results) => callback(err, results?.map(withPrimaryProductImage)));
 }
 
 // Get orders by user ID with individual product status
@@ -164,7 +165,7 @@ function getOrdersByUserId(userId, callback) {
     WHERE o.user_id = ?
     ORDER BY o.created_at DESC
   `;
-  db.query(sql, [userId], callback);
+  db.query(sql, [userId], (err, results) => callback(err, results?.map(withPrimaryProductImage)));
 }
 
 // Get order by ID with user and product details
@@ -180,7 +181,7 @@ function getOrderById(id, callback) {
     LEFT JOIN products p ON o.product_id = p.id
     WHERE o.id = ?
   `;
-  db.query(sql, [id], callback);
+  db.query(sql, [id], (err, results) => callback(err, results?.map(withPrimaryProductImage)));
 }
 
 // Get a set of orders with their user approval status (for bulk admin actions)

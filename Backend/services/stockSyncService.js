@@ -34,6 +34,7 @@ function postJson(urlStr, headers, bodyObj, timeoutMs) {
       },
       (res) => {
         let data = "";
+        res.on("error", reject);
         res.setEncoding("utf8");
         res.on("data", (c) => (data += c));
         res.on("end", () => {
@@ -128,25 +129,24 @@ async function fetchErpImage(imgPath) {
   return getBinary(await resolveImageUrl(imgPath), 30000);
 }
 
-// Fetch the full stock list from the ERP. Returns { status, data } where data is
-// the parsed response. Throws on network/timeout errors.
-async function fetchAllStock() {
-  const { apiUrl: url, apiKey: key, companyId: company } = await getErpSettings(true);
-  if (!url || !key) {
-    throw new Error("Configure the ERP connection before importing stock");
+async function fetchStockChanges(lastSyncDate, { apiUrl, apiKey, companyId }) {
+  if (!apiUrl?.trim() || !apiKey?.trim()) {
+    throw new Error("Configure the ERP API URL and key in Settings.");
+  }
+  if (!Number.isInteger(Number(companyId)) || Number(companyId) < 1) {
+    throw new Error("Configure a valid ERP company ID in Settings.");
   }
 
   // The vendor expects the key both as a header and in the body.
-  const response = await postJson(
-    url,
-    { APIKey: key },
-    { APIKey: key, CompanyID: company },
+  return postJson(
+    apiUrl,
+    { APIKey: apiKey },
+    { APIKey: apiKey, CompanyID: Number(companyId), LastSyncDate: lastSyncDate },
     60000
   );
-  return { ...response, companyId: Number(company) };
 }
 
 module.exports = {
-  fetchAllStock,
+  fetchStockChanges,
   fetchErpImage,
 };
