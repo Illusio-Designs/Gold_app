@@ -4,6 +4,7 @@ const { getErpSettings } = require("./erpSettingsService");
 const { fetchStockChanges } = require("./stockSyncService");
 const { asWallClock, formatWallClock, erpWallClock, readVendorDate } = require("../utils/erpSyncDate");
 const { parseProductImages } = require("../utils/productImages");
+const { storeErpImages } = require("./erpImageStorage");
 
 const LOCK_NAME = "amrut_erp_inventory_import";
 const RESULT_KEYS = ["lstresult", "lstResult", "LstResult", "Data", "data", "Result", "result"];
@@ -44,8 +45,33 @@ function readImages(row) {
 function productImages(existing, imported) {
   const images = parseProductImages(existing);
   if (imported === null) return JSON.stringify(images);
-  const manualImages = images.filter((image) => !image.includes(`${ERP_IMAGE_PATH}?path=`));
+  const manualImages = images.filter((image) =>
+    !image.includes(`${ERP_IMAGE_PATH}?path=`) && !/^erp-[a-f0-9]{32}\.webp$/.test(image));
   return JSON.stringify([...new Set([...imported, ...manualImages])]);
+}
+
+async function backfillLegacyImages(connection, companyId) {
+  const [rows] = await connection.query(`
+    SELECT p.id, p.image FROM products p
+    JOIN erp_imported_products ep ON ep.product_id = p.id
+    WHERE ep.company_id = ? AND p.image LIKE '%/api/products/erp/image?path=%'
+    LIMIT 50`, [companyId]);
+  let converted = 0;
+  for (const row of rows) {
+    const urls = parseProductImages(row.image).filter((image) =>
+      image.includes(`${ERP_IMAGE_PATH}?path=`));
+    try {
+      const files = await storeErpImages(urls);
+      const images = productImages(row.image, files);
+      const [result] = await connection.query(
+        "UPDATE products SET image = ? WHERE id = ? AND image = ?",
+        [images, row.id, row.image]);
+      converted += result.affectedRows || 0;
+    } catch (error) {
+      console.error("ERP image backfill failed for product", row.id, error.message);
+    }
+  }
+  return converted;
 }
 
 function mapStockRows(rows) {
@@ -85,6 +111,7 @@ function mapStockRows(rows) {
       group,
       name,
       images: readImages(row),
+      imageVersion: String(row.LastImageModifyDate || ""),
       netWeight: row.NetWt ?? null,
       grossWeight: row.GrossWt ?? null,
       size: row.Size1 || null,
@@ -154,7 +181,6 @@ async function syncStock() {
     const products = mapStockRows(rows);
     const stats = { received: products.length, inserted: 0, updated: 0, manualSkuConflicts: 0,
       removedFromFeed: 0, lastSyncDate, checkpoint: previousDate };
-    if (!products.length) return stats;
 
     // A response without reliable vendor timestamps can be applied safely but
     // must not move the checkpoint past changes that have not been seen.
@@ -185,6 +211,17 @@ async function syncStock() {
         PRIMARY KEY (company_id, erp_group),
         FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
       ) ENGINE=InnoDB`);
+
+    if (!products.length) {
+      stats.imagesBackfilled = await backfillLegacyImages(connection, companyId);
+      return stats;
+    }
+
+    for (const product of products) {
+      product.storedImages = product.images === null
+        ? null
+        : await storeErpImages(product.images, product.imageVersion);
+    }
 
     await connection.beginTransaction();
     try {
@@ -227,7 +264,7 @@ async function syncStock() {
           }
         }
 
-        const values = [categoryIds.get(product.group), product.name, productImages(existing?.image, product.images),
+        const values = [categoryIds.get(product.group), product.name, productImages(existing?.image, product.storedImages),
           product.netWeight, product.grossWeight, product.size, product.purity,
           product.pieces, product.markAmount];
 
@@ -272,11 +309,12 @@ async function syncStock() {
 
       await connection.commit();
       stats.checkpoint = nextDate;
-      return stats;
     } catch (error) {
       await connection.rollback();
       throw error;
     }
+    stats.imagesBackfilled = await backfillLegacyImages(connection, companyId);
+    return stats;
   } finally {
     try {
       if (locked) await connection.query("SELECT RELEASE_LOCK(?)", [LOCK_NAME]);

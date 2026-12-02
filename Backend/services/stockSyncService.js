@@ -85,7 +85,15 @@ function getBinary(urlStr, timeoutMs) {
           return reject(Object.assign(new Error("HTTP " + res.statusCode), { status: res.statusCode }));
         }
         const chunks = [];
-        res.on("data", (c) => chunks.push(c));
+        let bytes = 0;
+        res.on("data", (chunk) => {
+          bytes += chunk.length;
+          if (bytes > 20 * 1024 * 1024) {
+            req.destroy(new Error("ERP image exceeds 20 MB download limit."));
+            return;
+          }
+          chunks.push(chunk);
+        });
         res.on("end", () =>
           resolve({
             status: res.statusCode,

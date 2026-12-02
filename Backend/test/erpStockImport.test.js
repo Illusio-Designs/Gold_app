@@ -51,6 +51,7 @@ test("ERP connection check and incremental stock import", async (t) => {
       if (sql.startsWith("SELECT GET_LOCK")) return [[{ acquired: 1 }]];
       if (sql.includes("FROM erp_connection_settings")) return [[]];
       if (sql.startsWith("SELECT last_sync_date")) return [checkpoint ? [{ last_sync_date: checkpoint }] : []];
+      if (sql.includes("WHERE ep.company_id = ? AND p.image LIKE")) return [[]];
       if (sql.startsWith("SELECT p.id, p.image")) {
         return [[{ id: 10, image: legacyPhoto, stock_status: "available", withdrawn_by_erp: false }]];
       }
@@ -81,6 +82,9 @@ test("ERP connection check and incremental stock import", async (t) => {
   require.cache[dbPath] = {
     exports: { db: { promise: () => ({ query: connection.query, getConnection: async () => connection }) } },
   };
+  const imageStorage = require("../services/erpImageStorage");
+  t.mock.method(imageStorage, "storeErpImages", async (urls) =>
+    urls.map((_, index) => `erp-${String(index).padStart(32, "0")}.webp`));
   const { checkErpConnection, syncStock } = require("../services/erpStockImport");
 
   await checkErpConnection();
@@ -100,7 +104,11 @@ test("ERP connection check and incremental stock import", async (t) => {
   assert.equal(checkpoint, updateDate);
   const update = events.find(({ sql }) => sql.startsWith("UPDATE products SET"));
   const savedImages = JSON.parse(update.params[2]);
-  assert.deepEqual(savedImages.map((image) => image.split("path=").at(-1)), ["first.Jpg", "second.jpg", legacyPhoto]);
+  assert.deepEqual(savedImages, [
+    "erp-00000000000000000000000000000000.webp",
+    "erp-00000000000000000000000000000001.webp",
+    legacyPhoto,
+  ]);
   assert.deepEqual(withProductImages({ image: update.params[2] }), { image: savedImages[0], images: savedImages });
 
   events.length = 0;

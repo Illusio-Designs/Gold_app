@@ -394,8 +394,13 @@ The import updates products by ERP tag ID and categories by ERP group ID.
 SKU conflicts are skipped, and existing product IDs are retained. Stock
 changes apply only to products present in the incremental response. A later
 response can restore pieces withdrawn by the ERP import. Locally sold or
-reserved pieces retain their status. ERP photo URLs are stored as JSON arrays
-and served through the backend image proxy.
+reserved pieces retain their status. ERP photos are downloaded to the backend's
+`uploads/products` directory, converted to WebP at no more than 100,000 bytes
+each, and stored as filename arrays in the product record. The sync also
+converts up to 50 older ERP proxy image records per run until they are migrated.
+The deployment workflow excludes `uploads/`, so these files persist across
+code deployments. If the ERP image download or compression fails for a new
+product, the sync fails before advancing its checkpoint and can be retried.
 
 ## 🔐 App Signing & GitHub Actions Secrets
 
