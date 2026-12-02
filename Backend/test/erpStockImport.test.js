@@ -14,7 +14,8 @@ test("ERP connection check and incremental stock import", async (t) => {
   const row = {
     TagNo: "ERP-1", TagID: 1, ItemGroupID: 2, GroupName: "Rings",
     ItemName: "18K Ring", IsStock: true, lastupdatedate: updateDate, HasTagImage: true,
-    imageurl: ["/Images/TagImage/first.jpg", "/Images/TagImage/second.jpg", "/other/first.jpg"],
+    imageurl: "/Images/TagImage/old.jpg",
+    Images: ["/Images/TagImage/first.jpg", "/Images/TagImage/second.jpg", "/other/first.jpg"],
   };
 
   let responseRows = [];

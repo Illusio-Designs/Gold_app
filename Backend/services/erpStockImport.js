@@ -23,9 +23,12 @@ function stockRows({ status, data }) {
 function readImages(row) {
   const imageFlag = row.HasTagImage;
   if ([false, 0, "0"].includes(imageFlag)) return [];
-  if (row.imageurl == null && ![true, 1, "1"].includes(imageFlag)) return null;
+  const source = Array.isArray(row.Images) && row.Images.length
+    ? row.Images
+    : row.imageurl;
+  if (source == null && ![true, 1, "1"].includes(imageFlag)) return null;
 
-  const paths = Array.isArray(row.imageurl) ? row.imageurl : [row.imageurl];
+  const paths = Array.isArray(source) ? source : [source];
   const base = config.BASE_URLS.PRODUCTION.replace(/\/+$/, "");
   const fileNames = paths.flatMap((value) => {
     const path = typeof value === "string" ? value : value?.imageurl ?? value?.url ?? value?.path;
