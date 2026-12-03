@@ -15,7 +15,7 @@ import { getApprovedCategoriesForUser, getApprovedProductsForUser } from '../ser
 import { getProductImageUrl } from '../utils/imageUtils';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import ScreenLoader from '../components/common/ScreenLoader';
-import { Skeleton, PressableScale, FadeInSlide } from '../components/common/Motion';
+import { Skeleton, ProductGridSkeleton, PressableScale, FadeInSlide } from '../components/common/Motion';
 import Toast from 'react-native-toast-message';
 
 type Category = {
@@ -227,15 +227,17 @@ const Collection = () => {
 
         {/* Loading / error while categories load */}
         {loading ? (
-          <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
-            <Skeleton width="60%" height={20} radius={6} style={{ marginBottom: 16 }} />
-            <View style={styles.gridInner}>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <View key={i} style={styles.gridCell}>
-                  <Skeleton width="100%" height={tileHeight} radius={16} />
-                </View>
+          <View style={styles.loadingContent}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categorySkeletonRail}
+            >
+              {[92, 112, 96, 118, 88].map((width, i) => (
+                <Skeleton key={i} width={width} height={38} radius={999} />
               ))}
-            </View>
+            </ScrollView>
+            <ProductGridSkeleton count={6} />
           </View>
         ) : error ? (
           <View style={styles.errorContainer}>
@@ -266,13 +268,7 @@ const Collection = () => {
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             >
               {productsLoading ? (
-                <View style={styles.gridInner}>
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <View key={i} style={styles.gridCell}>
-                      <Skeleton width="100%" height={tileHeight} radius={16} />
-                    </View>
-                  ))}
-                </View>
+                <ProductGridSkeleton count={6} />
               ) : visibleProducts.length === 0 ? (
                 <View style={styles.emptyContainer}>
                   <Text style={styles.emptyText}>No products yet</Text>
@@ -336,6 +332,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 24,
+  },
+  loadingContent: {
+    flex: 1,
+    paddingTop: 8,
+  },
+  categorySkeletonRail: {
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   gridInner: {
     flexDirection: 'row',
