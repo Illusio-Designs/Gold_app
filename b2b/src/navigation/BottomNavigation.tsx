@@ -13,7 +13,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import {
   Home01Icon,
-  Diamond01Icon,
+  ShapeCollectionIcon,
   PackageIcon,
   UserIcon,
   SparklesIcon,
@@ -25,7 +25,7 @@ const CollectionStackNav = createNativeStackNavigator();
 // Rounded Hugeicons for each tab — Custom is now a normal tab like the others.
 const tabIcons = {
   Home: Home01Icon,
-  Collection: Diamond01Icon,
+  Collection: ShapeCollectionIcon,
   Custom: SparklesIcon,
   Orders: PackageIcon,
   Profile: UserIcon,
