@@ -20,6 +20,7 @@ interface CartItemCardProps {
   amount?: string;
   customAmount?: string;
   customQuantity?: number;
+  embedded?: boolean;
 }
 
 // Clean, full-width cart/order item: white card + thumbnail + name, with a cream
@@ -34,6 +35,7 @@ const CartItemCard: React.FC<CartItemCardProps> = ({
   onRemove,
   readonly = false,
   customQuantity,
+  embedded = false,
 }) => {
   const calculateLossWeight = (gross: string, net: string): string => {
     const g = parseFloat(gross);
@@ -61,7 +63,7 @@ const CartItemCard: React.FC<CartItemCardProps> = ({
   const imageSource = resolveSource();
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, embedded && styles.embeddedCard]}>
       <View style={styles.top}>
         {imageSource ? (
           <ShimmerImage source={imageSource} style={styles.thumb} radius={12} resizeMode="cover" />
@@ -110,6 +112,12 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius.lg,
     overflow: 'hidden',
+  },
+  embeddedCard: {
+    marginHorizontal: 0,
+    marginTop: 0,
+    borderWidth: 0,
+    borderRadius: 0,
   },
   top: {
     flexDirection: 'row',

@@ -11,14 +11,15 @@ import { getCurrentUserOrders, getMyCustomOrders } from '../services/Api';
 import { getCustomOrderImageUrl, getProductImageUrl } from '../utils/imageUtils';
 import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { colors, spacing, radius, fontSize, FONT, shadows } from '../theme/tokens';
 
 // Order status configuration
 const orderStatuses = {
-  pending: { label: 'Pending', color: '#ff9800', bgColor: '#fff3e0' },
-  processing: { label: 'Processing', color: '#2196f3', bgColor: '#e3f2fd' },
-  shipped: { label: 'Shipped', color: '#9c27b0', bgColor: '#f3e5f5' },
-  delivered: { label: 'Delivered', color: '#4caf50', bgColor: '#e8f5e8' },
-  cancelled: { label: 'Cancelled', color: '#f44336', bgColor: '#ffebee' }
+  pending: { label: 'Pending', color: colors.warn, bgColor: colors.warnBg },
+  processing: { label: 'Processing', color: colors.info, bgColor: colors.infoBg },
+  shipped: { label: 'Shipped', color: colors.info, bgColor: colors.infoBg },
+  delivered: { label: 'Delivered', color: colors.success, bgColor: colors.successBg },
+  cancelled: { label: 'Cancelled', color: colors.danger, bgColor: colors.dangerBg }
 };
 
 const orderTabs = [
@@ -263,13 +264,9 @@ const Orders = () => {
     <View style={styles.container}>
       <CustomHeader title="My Orders" showBack={false} />
       
-      <View style={styles.overview}>
-        <Text style={styles.overviewEyebrow}>YOUR PURCHASES</Text>
-        <Text style={styles.overviewTitle}>Orders</Text>
-        <Text style={styles.overviewSubtitle}>
-          {combinedOrders.length} {combinedOrders.length === 1 ? 'order' : 'orders'} · Track every update in one place
-        </Text>
-      </View>
+      <Text style={styles.orderCount}>
+        {combinedOrders.length} {combinedOrders.length === 1 ? 'order' : 'orders'} · Track every update in one place
+      </Text>
 
       {/* Order Status Tabs */}
       <ScrollView
@@ -355,7 +352,7 @@ const Orders = () => {
               <View style={styles.orderHeader}>
                 <View style={styles.orderInfo}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={styles.orderId}>
+                    <Text style={styles.orderId} numberOfLines={1}>
                       {order.order_number || (order.isCustom ? `Custom #${order.id}` : `Order #${order.id}`)}
                     </Text>
                     {order.isCustom ? (
@@ -449,6 +446,7 @@ const Orders = () => {
                       nWeight={item.net_weight || '0'}
                       showRemarkAndAmount={false}
                       readonly={true}
+                      embedded={true}
                       maroonPaddingBottom={12}
                       customQuantity={item.quantity}
                     />
@@ -476,48 +474,57 @@ const Orders = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
     paddingTop: 0,
+  },
+  orderCount: {
+    color: colors.muted,
+    fontFamily: FONT,
+    fontSize: fontSize.bodySm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
   },
   tabBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    gap: 6,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.xs,
   },
   tabBarScroll: {
-    height: 50,
-    backgroundColor: '#fff',
-    marginTop: 12,
+    flexGrow: 0,
+    backgroundColor: colors.pageBg,
+    marginTop: spacing.xs,
+    marginBottom: spacing.xs,
   },
   tabBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: 16,
-    borderWidth: 0.8,
-    marginRight: 10,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.round,
+    borderWidth: 1,
+    minHeight: 38,
   },
   tabBtnActive: {
-    backgroundColor: '#5D0829',
-    borderColor: '#5D0829',
+    backgroundColor: colors.maroon,
+    borderColor: colors.maroon,
   },
   tabBtnInactive: {
-    backgroundColor: '#fff',
-    borderColor: '#5D0829',
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
   },
   tabText: {
-    fontSize: 15,
-
+    fontSize: fontSize.bodySm,
+    fontFamily: FONT,
     fontWeight: '700',
   },
   tabTextActive: {
-    color: '#FCE2BF',
+    color: colors.cream,
   },
   tabTextInactive: {
-    color: '#5D0829',
+    color: colors.maroon,
   },
   tabCount: {
     minWidth: 20,
@@ -528,10 +535,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   tabCountActive: {
-    backgroundColor: '#FCE2BF',
+    backgroundColor: colors.cream,
   },
   tabCountInactive: {
-    backgroundColor: '#F1E4D6',
+    backgroundColor: colors.creamSoft,
   },
   tabCountText: {
     fontSize: 11,
@@ -544,54 +551,44 @@ const styles = StyleSheet.create({
   tabCountTextInactive: {
     color: '#5D0829',
   },
-  overview: {
-    backgroundColor: '#5D0829',
-    paddingHorizontal: 24,
-    paddingTop: 18,
-    paddingBottom: 22,
-  },
-  overviewEyebrow: { color: '#E7BD89', fontSize: 10, fontWeight: '700', letterSpacing: 2 },
-  overviewTitle: { color: '#FFFFFF', fontSize: 29, fontWeight: '700', marginTop: 7 },
-  overviewSubtitle: { color: '#F2DCE4', fontSize: 13, marginTop: 5 },
   cardsContent: {
-    paddingTop: 16,
-    paddingBottom: 40,
-    paddingHorizontal: 20,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xxl,
+    paddingHorizontal: spacing.lg,
   },
   orderCard: {
-    backgroundColor: '#fff',
-    borderRadius: 18,
-    marginBottom: 14,
-    padding: 18,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    marginBottom: spacing.md,
+    padding: spacing.md,
     borderWidth: 1,
-    borderColor: '#F0E4E8',
-    shadowColor: '#5D0829',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    borderColor: colors.line,
+    ...shadows.card,
   },
   orderHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
-    paddingBottom: 12,
+    marginBottom: spacing.sm,
+    paddingBottom: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.lineSoft,
   },
   orderInfo: {
     flex: 1,
+    marginRight: spacing.xs,
   },
   orderId: {
-    fontSize: 16,
+    fontFamily: FONT,
+    fontSize: fontSize.subtitle,
     fontWeight: '600',
-    color: '#5D0829',
-    marginBottom: 4,
+    color: colors.maroon,
+    marginBottom: spacing.xxs,
   },
   orderDate: {
-    fontSize: 12,
-    color: '#806E75',
+    fontFamily: FONT,
+    fontSize: fontSize.label,
+    color: colors.muted,
   },
   customTag: {
     marginLeft: 8,
@@ -619,12 +616,13 @@ const styles = StyleSheet.create({
     borderColor: '#EEE3D3',
   },
   statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.round,
   },
   statusText: {
-    fontSize: 12,
+    fontFamily: FONT,
+    fontSize: fontSize.label,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
@@ -834,51 +832,51 @@ const styles = StyleSheet.create({
 // as regular orders.
 const ccStyles = StyleSheet.create({
   bgContainer: {
-    backgroundColor: '#5D0829',
-    borderRadius: 22,
-    borderWidth: 0.5,
-    borderColor: '#5D0829',
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
     alignSelf: 'stretch',
-    marginBottom: 12,
     overflow: 'hidden',
   },
   cardContainer: {
-    backgroundColor: '#fff',
-    borderRadius: 22,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    backgroundColor: colors.surface,
+    padding: spacing.sm,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   productImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 14,
-    marginRight: 12,
-    backgroundColor: '#F7F1E8',
+    width: 56,
+    height: 56,
+    borderRadius: radius.sm,
+    marginRight: spacing.sm,
+    backgroundColor: colors.creamSoft,
   },
   infoContainer: {
     flex: 1,
     justifyContent: 'center',
   },
   title: {
-    fontSize: 16,
+    fontFamily: FONT,
+    fontSize: fontSize.body,
     fontWeight: 'bold',
-    color: '#5D0829',
+    color: colors.ink,
 
   },
   subtitle: {
-    fontSize: 14,
-    color: '#5D0829',
+    fontFamily: FONT,
+    fontSize: fontSize.label,
+    color: colors.muted,
     marginTop: 2,
   },
   maroonSection: {
-    backgroundColor: '#5D0829',
-    paddingTop: 10,
-    paddingBottom: 12,
-    paddingHorizontal: 12,
+    backgroundColor: colors.creamSoft,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
   },
   weightsRow: {
     flexDirection: 'row',
@@ -886,8 +884,9 @@ const ccStyles = StyleSheet.create({
     alignItems: 'center',
   },
   weightText: {
-    color: '#FCE2BF',
-    fontSize: 12,
+    color: colors.maroon,
+    fontFamily: FONT,
+    fontSize: fontSize.label,
     fontWeight: '600',
   },
 });
