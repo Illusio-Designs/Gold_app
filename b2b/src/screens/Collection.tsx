@@ -37,7 +37,10 @@ const Collection = () => {
 
   // Get category filter from route params
   // @ts-ignore
-  const selectedCategoryId = (route as any)?.params?.selectedCategory;
+  const selectedCategoryParam = (route as any)?.params?.selectedCategory;
+  const selectedCategoryId = Number.isFinite(Number(selectedCategoryParam))
+    ? Number(selectedCategoryParam)
+    : null;
   // @ts-ignore
   const categoryName = (route as any)?.params?.categoryName;
 
@@ -104,8 +107,10 @@ const Collection = () => {
   // Pick the initial active category once categories arrive (route param wins).
   useEffect(() => {
     if (activeId != null || categories.length === 0) return;
-    const routeId = typeof selectedCategoryId === 'number' ? selectedCategoryId : null;
-    const initial = (routeId && categories.find(c => c.id === routeId)) ? routeId : categories[0].id;
+    const routeId = selectedCategoryId;
+    const initial = (routeId && categories.some(c => Number(c.id) === routeId))
+      ? routeId
+      : Number(categories[0].id);
     setActiveId(initial);
   }, [categories, selectedCategoryId, activeId]);
 
@@ -119,7 +124,9 @@ const Collection = () => {
         const res = await getApprovedProductsForUser(userId, accessToken);
         if (cancelled) return;
         const all = res && res.success && Array.isArray(res.data) ? res.data : [];
-        setProducts(all.filter((p: any) => p && p.category_id === activeId && p.stock_status !== 'out_of_stock'));
+        setProducts(all.filter((p: any) => (
+          p && Number(p.category_id) === Number(activeId) && p.stock_status !== 'out_of_stock'
+        )));
       } catch (e) {
         if (!cancelled) setProducts([]);
       } finally {
