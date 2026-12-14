@@ -33,6 +33,29 @@ const app = express();
 // read the real IP (fixes ERR_ERL_UNEXPECTED_X_FORWARDED_FOR).
 app.set("trust proxy", 1);
 
+// Real-time updates (Socket.IO). The socket service was never attached to an
+// HTTP server, so every live update the controllers emit went nowhere and the
+// apps' socket connections failed. Under Phusion Passenger this file is
+// require()d and Passenger owns the HTTP server, so attach to whichever server
+// is actually serving requests, on the first request; when run directly,
+// startServer() attaches to its own server immediately.
+const socketService = require("./services/socketService");
+let socketAttached = false;
+function attachSocket(server) {
+  if (socketAttached || !server) return;
+  try {
+    socketService.initialize(server);
+    socketAttached = true;
+    console.log("[socket] Socket.IO attached to HTTP server");
+  } catch (e) {
+    console.error("[socket] Failed to attach Socket.IO:", e.message);
+  }
+}
+app.use((req, res, next) => {
+  if (!socketAttached) attachSocket(req.socket && req.socket.server);
+  next();
+});
+
 // CORS configuration
 const corsOptions = {
   origin: function (origin, callback) {
@@ -171,9 +194,10 @@ async function startServer() {
 
   // Start the server (only used when run directly; under Passenger the app is
   // started via module.exports = app). DB setup runs separately on module load.
-  app.listen(PORT, HOST, () => {
+  const server = app.listen(PORT, HOST, () => {
     serverStarted = true;
   });
+  attachSocket(server);
 }
 
 // Run DB setup/migrations on module load so it happens under BOTH entry paths:

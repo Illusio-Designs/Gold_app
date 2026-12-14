@@ -10,7 +10,7 @@ const getImageUrl = () => {
     
     // Fallback to API_URL base
     if (typeof API_URL !== 'undefined') {
-      return API_URL.replace('/api', '');
+      return API_URL.replace(/\/api\/?$/, '');
     }
     
     // Final fallback — production API host

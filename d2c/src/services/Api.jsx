@@ -205,10 +205,13 @@ export const sendBusinessOTP = async (phoneNumber, countryCode) => {
   }
 };
 
-export const verifyBusinessOTP = async phoneNumber => {
+// `proof` is what lets the backend trust this login:
+//   { accessToken }  the MSG91 widget's access-token from a verified OTP, or
+//   { reviewCode }   the store-reviewer demo code (reviewer number only).
+export const verifyBusinessOTP = async (phoneNumber, proof = {}) => {
   try {
     const url = `${BASE_URL}/users/verify-otp`;
-    const response = await axios.post(url, { phoneNumber });
+    const response = await axios.post(url, { phoneNumber, ...proof });
     return response.data;
   } catch (error) {
     console.error('--- Backend verification FAILED ---');

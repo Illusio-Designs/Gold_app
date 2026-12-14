@@ -1,0 +1,44 @@
+appId: ${APP_ID}
+name: 01 Onboarding and guest browsing
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+# Dismiss a system "<app> isn't responding" dialog if the emulator shows one.
+- tapOn:
+    text: "Wait"
+    optional: true
+# Onboarding pages auto-advance every 3s; capture whichever we catch, but
+# don't fail on timing. The real check is that we land on the main tabs.
+- extendedWaitUntil:
+    visible: "Welcome to Your Journey|Next|Get Started|Profile"
+    timeout: 60000
+- takeScreenshot: 01_01_onboarding_or_home
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 01_04_home_guest
+- scroll
+- takeScreenshot: 01_05_home_guest_scrolled
+- tapOn: "Collection"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 01_06_collection_guest
+- tapOn: "Custom"
+- waitForAnimationToEnd
+- takeScreenshot: 01_07_custom_order_guest
+- tapOn: "Orders"
+- waitForAnimationToEnd
+- takeScreenshot: 01_08_orders_guest
+- tapOn: "Profile"
+- waitForAnimationToEnd
+- takeScreenshot: 01_09_profile_guest
+- assertVisible: "Login"
+- assertVisible: "Register"
+- tapOn: "Register"
+- waitForAnimationToEnd
+- takeScreenshot: 01_10_register_screen

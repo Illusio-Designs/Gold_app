@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+---
+# Fresh install -> splash -> onboarding -> main tabs as a guest. Onboarding
+# pages auto-advance every 3s, so on a slow device we may already be past
+# them: tap Skip only if it is still there.
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+# Dismiss a system "<app> isn't responding" dialog if the emulator shows one.
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: "Skip|Profile"
+    timeout: 60000
+- tapOn:
+    text: "Skip"
+    optional: true
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 30000

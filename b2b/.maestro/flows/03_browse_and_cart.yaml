@@ -1,0 +1,65 @@
+appId: ${APP_ID}
+name: 03 Browse catalogue, product detail, add to cart
+---
+- runFlow: ../subflows/login_review.yaml
+# Search
+- tapOn:
+    text: "Search.*"
+    optional: true
+- runFlow:
+    when:
+      visible: "Search for products or categories.*"
+    commands:
+      - tapOn: "Search for products or categories.*"
+      - inputText: "ring"
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: 03_01_search_results
+      - runFlow: ../subflows/go_back.yaml
+- tapOn: "Home"
+# Collection -> first product
+- tapOn: "Collection"
+- extendedWaitUntil:
+    visible:
+      id: "product-card"
+    timeout: 30000
+- takeScreenshot: 03_02_collection
+- tapOn:
+    id: "product-card"
+    index: 0
+- extendedWaitUntil:
+    visible: "Product Details"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 03_03_product_detail
+- scroll
+- takeScreenshot: 03_04_product_detail_specs
+- tapOn: "Add to Cart"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 03_05_after_add_to_cart
+# Open the cart (never press Checkout: that would place a real order).
+- runFlow:
+    when:
+      notVisible: "My Cart"
+    commands:
+      - runFlow: ../subflows/go_back.yaml
+      - tapOn:
+          id: "header-cart"
+          optional: true
+- runFlow:
+    when:
+      notVisible: "My Cart"
+    commands:
+      - tapOn: "Home"
+      - tapOn:
+          id: "home-cart"
+- extendedWaitUntil:
+    visible: "My Cart"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 03_06_cart
+- assertVisible: "Checkout"
+- assertVisible: "Total Quantity"

@@ -23,7 +23,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   fallbackIcon = Diamond01Icon,
   onPress,
 }) => (
-  <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={onPress}>
+  <TouchableOpacity testID="product-card" accessibilityRole="button" accessibilityLabel={name} style={styles.card} activeOpacity={0.85} onPress={onPress}>
     <View style={styles.tile}>
       {imageUri ? (
         <ShimmerImage source={{ uri: imageUri }} style={styles.img} resizeMode="contain" />

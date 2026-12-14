@@ -1,0 +1,5 @@
+# Maestro end-to-end suite for the B2B app. Run by
+# .github/workflows/b2b-e2e-test.yml on an Android emulator and an iOS
+# simulator. APP_ID is passed in per platform with `-e APP_ID=...`.
+flows:
+  - "flows/*.yaml"

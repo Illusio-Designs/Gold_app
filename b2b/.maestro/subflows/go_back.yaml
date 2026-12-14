@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+---
+# Cross-platform "back": hardware back on Android; on iOS tap the in-app Back
+# button (testID header-back), which every screen the flows go back from has.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+      visible:
+        id: "header-back"
+    commands:
+      - tapOn:
+          id: "header-back"
+- waitForAnimationToEnd

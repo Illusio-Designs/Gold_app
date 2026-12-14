@@ -97,8 +97,9 @@ function resetForReview(req, res) {
   const statements = [
     { sql: "SET FOREIGN_KEY_CHECKS = 0" },
     ...RESET_TABLES.map((t) => ({ sql: `DELETE FROM \`${t}\`` })),
-    // Remove non-admin accounts (wholesalers/consumers); keep admins.
-    { sql: "DELETE FROM `users` WHERE type <> 'admin'" },
+    // Remove non-admin accounts (wholesalers/consumers); keep admins AND the
+    // store-reviewer demo account, which App/Play review needs to sign in.
+    { sql: "DELETE FROM `users` WHERE type <> 'admin' AND (phone_number IS NULL OR phone_number <> '7600046416')" },
     // Make the whole catalog available again so reviewers see every product.
     { sql: "UPDATE `products` SET stock_status = 'available'" },
     { sql: "SET FOREIGN_KEY_CHECKS = 1" },
@@ -112,7 +113,7 @@ function resetForReview(req, res) {
     return res.json({
       success: true,
       message:
-        "Cleared orders, custom orders, carts and non-admin users. Products, categories, sliders and media were kept.",
+        "Cleared orders, custom orders, carts and non-admin users (the store-reviewer account was kept). Products, categories, sliders and media were kept.",
     });
   });
 }

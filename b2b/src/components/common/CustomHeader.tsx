@@ -62,6 +62,9 @@ const CustomHeader: React.FC<CustomHeaderProps> = ({
       <View style={styles.row}>
         {showBack ? (
           <TouchableOpacity
+            testID="header-back"
+            accessibilityRole="button"
+            accessibilityLabel="Back"
             onPress={onBack || (() => (navigation as any).goBack())}
             style={styles.side}
           >
@@ -80,7 +83,7 @@ const CustomHeader: React.FC<CustomHeaderProps> = ({
             </TouchableOpacity>
           ))}
           {showBell ? (
-            <TouchableOpacity onPress={() => (navigation as any).navigate('Notifications')} style={styles.actionBtn}>
+            <TouchableOpacity testID="header-notifications" accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => (navigation as any).navigate('Notifications')} style={styles.actionBtn}>
               <HugeiconsIcon icon={Notification03Icon} size={22} color="#FCE2BF" strokeWidth={1.8} />
               {unreadCount > 0 ? (
                 <View style={styles.cartBadge}>
@@ -90,7 +93,7 @@ const CustomHeader: React.FC<CustomHeaderProps> = ({
             </TouchableOpacity>
           ) : null}
           {showCart ? (
-            <TouchableOpacity onPress={() => (navigation as any).navigate('Cart')} style={styles.actionBtn}>
+            <TouchableOpacity testID="header-cart" accessibilityRole="button" accessibilityLabel="Cart" onPress={() => (navigation as any).navigate('Cart')} style={styles.actionBtn}>
               <HugeiconsIcon icon={ShoppingBag03Icon} size={22} color="#FCE2BF" strokeWidth={1.8} />
               {cartCount > 0 ? (
                 <View style={styles.cartBadge}>

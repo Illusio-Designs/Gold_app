@@ -202,7 +202,7 @@ const Login = () => {
         let normalizedPhone = phone;
         if (normalizedPhone.startsWith('0')) normalizedPhone = normalizedPhone.slice(1);
         if (normalizedPhone.length > 10 && normalizedPhone.startsWith('91')) normalizedPhone = normalizedPhone.slice(-10);
-        const loginResult = await verifyBusinessOTP(normalizedPhone);
+        const loginResult = await verifyBusinessOTP(normalizedPhone, { reviewCode: otp });
         if (loginResult.token) {
           await AsyncStorage.setItem('accessToken', loginResult.token);
           if (loginResult.user && loginResult.user.id) {
@@ -253,7 +253,7 @@ const Login = () => {
         let normalizedPhone = phone;
         if (normalizedPhone.startsWith('0')) normalizedPhone = normalizedPhone.slice(1);
         if (normalizedPhone.length > 10 && normalizedPhone.startsWith('91')) normalizedPhone = normalizedPhone.slice(-10);
-        const loginResult = await verifyBusinessOTP(normalizedPhone); // only phone
+        const loginResult = await verifyBusinessOTP(normalizedPhone, { accessToken: response.message });
         
         if (loginResult.token) {
           await AsyncStorage.setItem('accessToken', loginResult.token);
