@@ -6,6 +6,8 @@ ROOT="$(pwd)"
 OUT="$ROOT/e2e-out"; mkdir -p "$OUT/screens"
 APP="$ROOT/b2b/ios/build/Build/Products/Release-iphonesimulator/Amrut.app"
 APP_ID=com.Amrutt
+# CI Macs are slow to start the XCUITest driver; give it 4 minutes.
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
 
 UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys

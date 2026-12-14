@@ -5,6 +5,7 @@ ROOT="$(pwd)"
 OUT="$ROOT/e2e-out"; mkdir -p "$OUT/screens"
 APK="$ROOT/b2b/android/app/build/outputs/apk/release/app-release.apk"
 APP_ID=com.goldapp.amrutkumargovinddasllp
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
 
 adb wait-for-device
 adb install -r "$APK"
