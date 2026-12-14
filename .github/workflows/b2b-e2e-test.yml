@@ -147,12 +147,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Ruby (CocoaPods)
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.2"
-          bundler-cache: true
-          working-directory: b2b/ios
+      # No fastlane needed for a simulator build, so skip the Gemfile (its old
+      # nokogiri pin does not compile on current runners) and use CocoaPods.
+      - name: Install CocoaPods
+        run: pod --version || sudo gem install cocoapods
 
       - name: Install JS dependencies
         working-directory: b2b
@@ -164,7 +162,7 @@ jobs:
 
       - name: CocoaPods install
         working-directory: b2b/ios
-        run: bundle exec pod install --repo-update
+        run: pod install --repo-update
 
       - name: Build Release app for the simulator
         working-directory: b2b/ios
