@@ -84,6 +84,10 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 14
         versionName "1.4.8"
+        // E2E test builds only (CI: ./gradlew assembleRelease -Pe2e=true) turn
+        // off FLAG_SECURE so the automated test run can capture screenshots.
+        // Store builds never pass -Pe2e, so they keep screenshot protection.
+        buildConfigField "boolean", "E2E_TEST_BUILD", (project.findProperty("e2e") == "true").toString()
     }
 
     // AAPT2 optimization settings

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Boots an iPhone simulator, installs the Release simulator build and runs the
+# Maestro suite (CI only).
+set -u
+ROOT="$(pwd)"
+OUT="$ROOT/e2e-out"; mkdir -p "$OUT/screens"
+APP="$ROOT/b2b/ios/build/Build/Products/Release-iphonesimulator/Amrut.app"
+APP_ID=com.Amrutt
+
+UDID=$(xcrun simctl list devices available -j | python3 -c '
+import json,sys
+d=json.load(sys.stdin)["devices"]
+c=[x for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")]
+pro=[x for x in c if "Pro" in x["name"] and "Max" not in x["name"]]
+print((pro or c)[-1]["udid"])')
+echo "Simulator: $UDID"
+xcrun simctl boot "$UDID" || true
+xcrun simctl bootstatus "$UDID" -b
+xcrun simctl install "$UDID" "$APP"
+
+# Capture the app's log (JS console + native errors) in the background.
+xcrun simctl spawn "$UDID" log stream --style compact --level debug \
+  --predicate 'process == "Amrut"' > "$OUT/app-log.txt" 2>&1 &
+LOGPID=$!
+
+cd "$OUT/screens"
+maestro --device "$UDID" test "$ROOT/b2b/.maestro" -e APP_ID=$APP_ID \
+  --format junit --output "$OUT/report.xml" \
+  --test-output-dir "$OUT/maestro" 2>&1 | tee "$OUT/maestro-console.txt"
+STATUS=${PIPESTATUS[0]}
+
+kill $LOGPID 2>/dev/null || true
+grep -iE "error|exception|fatal|crash" "$OUT/app-log.txt" > "$OUT/app-errors.txt" || true
+mkdir -p "$OUT/crash-reports"
+cp ~/Library/Logs/DiagnosticReports/Amrut* "$OUT/crash-reports/" 2>/dev/null || true
+echo "Exit status: $STATUS"
+exit $STATUS

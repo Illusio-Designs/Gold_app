@@ -8,6 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, AppState, Platform } from 'react-native';
 import RNScreenshotPrevent from 'react-native-screenshot-prevent';
+import { E2E_TEST_BUILD } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import StackNavigation from './src/navigation/StackNavigation';
 import { SafeAreaView, SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -54,6 +55,9 @@ const App = () => {
   // Wrapped so a failure can never take the app down.
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
+    // CI end-to-end test builds set E2E_TEST_BUILD=true in .env so the test
+    // run can take screenshots. Store builds never set it.
+    if (E2E_TEST_BUILD === 'true') return;
     try {
       RNScreenshotPrevent.enableSecureView();
       RNScreenshotPrevent.enabled(true);

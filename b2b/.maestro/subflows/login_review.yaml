@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+---
+# Logs in with the store-reviewer demo account (no real SMS needed):
+# phone 7600046416, OTP 123456 (see src/config/reviewAccess.ts).
+- runFlow: skip_onboarding.yaml
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 15000
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 15000
+- tapOn: "0000000000"
+- inputText: "7600046416"
+- hideKeyboard
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter Your OTP"
+    timeout: 20000
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Verify Code"
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000

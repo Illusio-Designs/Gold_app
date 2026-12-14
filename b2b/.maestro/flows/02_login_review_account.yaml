@@ -1,0 +1,62 @@
+appId: ${APP_ID}
+name: 02 Login with reviewer account
+tags: [smoke]
+---
+- runFlow: ../subflows/skip_onboarding.yaml
+- tapOn: "Profile"
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 15000
+- takeScreenshot: 02_01_login
+# Validation: empty / short number must not move on to the OTP screen.
+- tapOn: "Continue"
+- waitForAnimationToEnd
+- takeScreenshot: 02_02_login_empty_phone
+- assertNotVisible: "Enter Your OTP"
+- runFlow:
+    when:
+      visible: "OK"
+    commands:
+      - tapOn: "OK"
+- tapOn: "0000000000"
+- inputText: "7600046416"
+- hideKeyboard
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter Your OTP"
+    timeout: 20000
+- takeScreenshot: 02_03_otp_screen
+# Wrong OTP must be rejected.
+- inputText: "000000"
+- hideKeyboard
+- tapOn: "Verify Code"
+- extendedWaitUntil:
+    visible: "Invalid OTP.*|Verification failed.*"
+    timeout: 20000
+- takeScreenshot: 02_04_wrong_otp
+- tapOn: "Change number"
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 10000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Enter Your OTP"
+    timeout: 20000
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Verify Code"
+- extendedWaitUntil:
+    visible: "OTP Verified|Home"
+    timeout: 30000
+- takeScreenshot: 02_05_otp_verified
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 02_06_home_logged_in
+- tapOn: "Profile"
+- waitForAnimationToEnd
+- assertVisible: "Logout"
+- takeScreenshot: 02_07_profile_logged_in

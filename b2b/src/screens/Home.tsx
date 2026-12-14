@@ -451,6 +451,9 @@ const Home = () => {
           <Text style={styles.greetName}>Amrut Jewels</Text>
         </View>
         <TouchableOpacity
+          testID="home-notifications"
+          accessibilityRole="button"
+          accessibilityLabel="Notifications"
           style={styles.cartIconBtn}
           onPress={() => (navigation as any).navigate('Notifications')}
           activeOpacity={0.8}
@@ -463,6 +466,9 @@ const Home = () => {
           ) : null}
         </TouchableOpacity>
         <TouchableOpacity
+          testID="home-cart"
+          accessibilityRole="button"
+          accessibilityLabel="Cart"
           style={styles.cartIconBtn}
           onPress={() => (navigation as any).navigate('Cart')}
           activeOpacity={0.8}

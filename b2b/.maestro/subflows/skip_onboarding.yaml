@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+---
+# Fresh install -> splash -> onboarding -> skip to the main tabs as a guest.
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 30000
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 30000

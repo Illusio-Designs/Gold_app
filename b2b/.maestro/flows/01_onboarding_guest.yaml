@@ -1,0 +1,51 @@
+appId: ${APP_ID}
+name: 01 Onboarding and guest browsing
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Welcome to Your Journey"
+    timeout: 30000
+- takeScreenshot: 01_01_onboarding_journey
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Next|Get Started"
+    timeout: 15000
+- takeScreenshot: 01_02_onboarding_shreenathji
+- tapOn:
+    text: "Next"
+    optional: true
+- extendedWaitUntil:
+    visible: "Get Started"
+    timeout: 15000
+- takeScreenshot: 01_03_onboarding_family_tree
+- tapOn: "Get Started"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 01_04_home_guest
+- scroll
+- takeScreenshot: 01_05_home_guest_scrolled
+- tapOn: "Collection"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 01_06_collection_guest
+- tapOn: "Custom"
+- waitForAnimationToEnd
+- takeScreenshot: 01_07_custom_order_guest
+- tapOn: "Orders"
+- waitForAnimationToEnd
+- takeScreenshot: 01_08_orders_guest
+- tapOn: "Profile"
+- waitForAnimationToEnd
+- takeScreenshot: 01_09_profile_guest
+- assertVisible: "Login"
+- assertVisible: "Register"
+- tapOn: "Register"
+- waitForAnimationToEnd
+- takeScreenshot: 01_10_register_screen

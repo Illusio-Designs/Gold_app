@@ -13,7 +13,10 @@ class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(null)
     // Prevent screenshots and screen recording
-    window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+    // (skipped only in CI end-to-end test builds, see E2E_TEST_BUILD in build.gradle)
+    if (!BuildConfig.E2E_TEST_BUILD) {
+      window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+    }
     
     // Enable edge-to-edge mode for proper safe area handling
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

@@ -1,0 +1,42 @@
+appId: ${APP_ID}
+name: 04 Orders, custom order, profile, notifications, logout
+---
+- runFlow: ../subflows/login_review.yaml
+- tapOn:
+    id: "home-notifications"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 04_01_notifications
+- runFlow: ../subflows/go_back.yaml
+- tapOn: "Orders"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 04_02_orders
+- scroll
+- takeScreenshot: 04_03_orders_scrolled
+- tapOn: "Custom"
+- waitForAnimationToEnd
+- takeScreenshot: 04_04_custom_order
+- scroll
+- takeScreenshot: 04_05_custom_order_scrolled
+- tapOn: "Profile"
+- waitForAnimationToEnd
+- takeScreenshot: 04_06_profile
+- tapOn: "Edit Profile"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 04_07_edit_profile
+- runFlow: ../subflows/go_back.yaml
+- tapOn: "Profile"
+- tapOn: "Logout"
+- runFlow:
+    when:
+      visible: "Yes|Logout|OK"
+    commands:
+      - tapOn:
+          text: "Yes|OK"
+          optional: true
+- extendedWaitUntil:
+    visible: "Welcome Back|Login"
+    timeout: 15000
+- takeScreenshot: 04_08_after_logout
