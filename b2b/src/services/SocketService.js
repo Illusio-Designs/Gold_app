@@ -19,7 +19,7 @@ class SocketService {
    */
   async checkServerHealth() {
     try {
-      const serverUrl = BASE_URL.replace('/api', '');
+      const serverUrl = BASE_URL.replace(/\/api\/?$/, '');
       const response = await fetch(`${serverUrl}/api/health`, { 
         method: 'GET',
         timeout: 5000 
@@ -67,7 +67,7 @@ class SocketService {
 
     try {
       // Create socket connection
-      const serverUrl = BASE_URL.replace('/api', '');
+      const serverUrl = BASE_URL.replace(/\/api\/?$/, '');
       
       this.socket = io(serverUrl, {
         transports: ['websocket', 'polling'],

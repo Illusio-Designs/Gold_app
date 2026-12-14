@@ -12,7 +12,6 @@ name: 03 Browse catalogue, product detail, add to cart
     commands:
       - tapOn: "Search for products or categories.*"
       - inputText: "ring"
-      - hideKeyboard
       - waitForAnimationToEnd:
           timeout: 8000
       - takeScreenshot: 03_01_search_results

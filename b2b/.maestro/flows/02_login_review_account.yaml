@@ -21,7 +21,6 @@ tags: [smoke]
       - tapOn: "OK"
 - tapOn: "0000000000"
 - inputText: "7600046416"
-- hideKeyboard
 - tapOn: "Continue"
 - extendedWaitUntil:
     visible: "Enter Your OTP"
@@ -29,7 +28,6 @@ tags: [smoke]
 - takeScreenshot: 02_03_otp_screen
 # Wrong OTP must be rejected.
 - inputText: "000000"
-- hideKeyboard
 - tapOn: "Verify Code"
 - extendedWaitUntil:
     visible: "Invalid OTP.*|Verification failed.*"
@@ -44,7 +42,6 @@ tags: [smoke]
     visible: "Enter Your OTP"
     timeout: 20000
 - inputText: "123456"
-- hideKeyboard
 - tapOn: "Verify Code"
 - extendedWaitUntil:
     visible: "OTP Verified|Home"

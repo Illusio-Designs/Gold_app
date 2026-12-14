@@ -13,15 +13,12 @@ appId: ${APP_ID}
     timeout: 15000
 - tapOn: "0000000000"
 - inputText: "7600046416"
-- takeScreenshot: dbg_login_typed
-- hideKeyboard
-- takeScreenshot: dbg_login_after_hide_keyboard
+- takeScreenshot: dbg_login_before_continue
 - tapOn: "Continue"
 - extendedWaitUntil:
     visible: "Enter Your OTP"
     timeout: 20000
 - inputText: "123456"
-- hideKeyboard
 - tapOn: "Verify Code"
 - extendedWaitUntil:
     visible: "Home"
