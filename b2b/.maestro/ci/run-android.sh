@@ -40,6 +40,17 @@ grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|E/ReactNative|ANR in" "$OU
 echo "::group::App errors during tests (first 150 lines)"
 head -150 "$OUT/app-errors.txt" || true
 echo "::endgroup::"
+# The last failed flow leaves the app on the screen where it failed: dump that
+# screen's elements with their on-screen bounds, plus a raw screenshot.
+echo "::group::Final screen state"
+adb shell wm size || true
+adb shell dumpsys window | grep -E "mCurrentFocus" || true
+adb shell uiautomator dump /sdcard/final.xml >/dev/null 2>&1
+adb shell cat /sdcard/final.xml | tr '>' '\n' | grep -oE '(text|content-desc)="[^"]+"[^/]*bounds="[^"]+"' | sed -E 's/ (resource-id|class|package|checkable|checked|clickable|enabled|focusable|focused|scrollable|long-clickable|password|selected|index)="[^"]*"//g' | head -80 || true
+adb exec-out screencap -p > "$OUT/final.png" || true
+echo "=====IMG final_raw.png"; base64 -w0 "$OUT/final.png"; echo; echo "=====END"
+echo "::endgroup::"
+
 # Failure screenshots, downscaled and base64-encoded into the job log so they
 # can be read without downloading artifacts (decode between the markers).
 echo "::group::Failure screenshots (base64)"
