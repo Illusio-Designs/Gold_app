@@ -1,7 +1,7 @@
 appId: ${APP_ID}
 ---
 # Cross-platform "back": hardware back on Android; on iOS tap the in-app Back
-# button (testID header-back), falling back to an edge swipe if there is none.
+# button (testID header-back), which every screen the flows go back from has.
 - runFlow:
     when:
       platform: Android
@@ -15,14 +15,4 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           id: "header-back"
-- runFlow:
-    when:
-      platform: iOS
-      notVisible:
-        id: "header-back"
-    commands:
-      - swipe:
-          start: 2%, 45%
-          end: 85%, 45%
-          duration: 400
 - waitForAnimationToEnd
