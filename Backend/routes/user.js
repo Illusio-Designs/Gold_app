@@ -17,7 +17,8 @@ router.post("/register", upload.single("image"), async (req, res) => {
   userController.registerUser(req, res);
 });
 router.post("/admin/login", userController.adminLogin);
-router.post("/business/login", userController.businessLogin);
+// /business/login removed: it issued a login token for a bare phone number with
+// no OTP check, and no app uses it. Phone logins go through /verify-otp.
 router.post("/check-exists", userController.checkUserExists);
 router.post("/verify-otp", userController.verifyBusinessOTP);
 

@@ -6,6 +6,7 @@ const jwt = require("jsonwebtoken");
 const { JWT_SECRET } = require("../config/jwt");
 const axios = require("axios");
 const fs = require("fs");
+const { verifyPhoneLogin, isReviewPhone } = require("../services/otpVerification");
 const {
   notifyUserRegistration,
 } = require("../services/adminNotificationService");
@@ -833,11 +834,22 @@ function getUserById(req, res) {
 
 // Verify OTP for business user login
 // Simplified - all users get unlimited access (no time limitation or approval needed)
-async function verifyBusinessOTP(req, res) {
-  const { phoneNumber } = req.body;
+async function verifyBusinessOTP(req, res, alreadyVerified = false) {
+  const { phoneNumber, accessToken, reviewCode } = req.body || {};
 
   if (!phoneNumber) {
     return res.status(400).json({ error: "Phone number is required" });
+  }
+
+  // Never issue a login token for a bare phone number: the OTP must have been
+  // verified (MSG91 access-token checked server-side, or the store-reviewer
+  // demo code).
+  // Strict `=== true`: Express passes `next` as the 3rd argument to handlers.
+  if (alreadyVerified !== true) {
+    const check = await verifyPhoneLogin({ phoneNumber, accessToken, reviewCode });
+    if (!check.ok) {
+      return res.status(check.status).json({ error: check.error });
+    }
   }
 
   try {
@@ -852,8 +864,7 @@ async function verifyBusinessOTP(req, res) {
           return res.status(500).json({ error: "Database error" });
         }
 
-        const BYPASS_PHONE_NUMBER = "7600046416";
-        const isBypassUser = phoneNumber === BYPASS_PHONE_NUMBER;
+        const isBypassUser = isReviewPhone(phoneNumber);
 
         if (results.length === 0) {
           // The Play Store / App Store reviewer account must always be able to
@@ -869,7 +880,7 @@ async function verifyBusinessOTP(req, res) {
                   console.error("[verify-otp] could not create reviewer account:", insErr.message);
                   return res.status(500).json({ error: "Database error" });
                 }
-                return verifyBusinessOTP(req, res);
+                return verifyBusinessOTP(req, res, true);
               }
             );
           }
