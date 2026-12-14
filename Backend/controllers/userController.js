@@ -862,7 +862,7 @@ async function verifyBusinessOTP(req, res) {
           if (isBypassUser) {
             return db.query(
               `INSERT INTO users (type, name, email, phone_number, business_name, status)
-               VALUES ('business', 'App Review', 'appreview@amrutkumargovinddasllp.com', ?, 'App Store Review', 'approved')`,
+               VALUES ('business', 'App Review', 'b7600046416@noemail.amrutkumargovinddasllp.com', ?, 'App Store Review', 'approved')`,
               [phoneNumber],
               (insErr) => {
                 if (insErr) {
