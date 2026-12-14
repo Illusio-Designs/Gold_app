@@ -62,6 +62,9 @@ const CustomHeader: React.FC<CustomHeaderProps> = ({
       <View style={styles.row}>
         {showBack ? (
           <TouchableOpacity
+            testID="header-back"
+            accessibilityRole="button"
+            accessibilityLabel="Back"
             onPress={onBack || (() => (navigation as any).goBack())}
             style={styles.side}
           >

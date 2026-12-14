@@ -1,6 +1,7 @@
 appId: ${APP_ID}
 ---
-# Cross-platform "back": hardware back on Android, edge-swipe on iOS.
+# Cross-platform "back": hardware back on Android; on iOS tap the in-app Back
+# button (testID header-back), falling back to an edge swipe if there is none.
 - runFlow:
     when:
       platform: Android
@@ -9,6 +10,16 @@ appId: ${APP_ID}
 - runFlow:
     when:
       platform: iOS
+      visible:
+        id: "header-back"
+    commands:
+      - tapOn:
+          id: "header-back"
+- runFlow:
+    when:
+      platform: iOS
+      notVisible:
+        id: "header-back"
     commands:
       - swipe:
           start: 2%, 45%

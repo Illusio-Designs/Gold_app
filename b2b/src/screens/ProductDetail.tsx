@@ -206,6 +206,9 @@ const ProductDetail = () => {
       {/* Maroon header bar */}
       <View style={[styles.pdHeader, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
+          testID="header-back"
+          accessibilityRole="button"
+          accessibilityLabel="Back"
           style={styles.pdHeaderBtn}
           onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Home'))}
           activeOpacity={0.8}
