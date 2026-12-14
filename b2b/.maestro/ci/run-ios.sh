@@ -51,5 +51,14 @@ echo "::group::App errors during tests (first 150 lines)"
 head -150 "$OUT/app-errors.txt" || true
 ls "$OUT/crash-reports" || true
 echo "::endgroup::"
+# Failure screenshots, downscaled and base64-encoded into the job log so they
+# can be read without downloading artifacts (decode between the markers).
+echo "::group::Failure screenshots (base64)"
+find "$OUT/maestro" "$OUT/screens" -name '*.png' \( -name '*❌*' -o -name '*fail*' -o -name 'dbg_*' \) 2>/dev/null | head -8 | while read -r f; do
+  t=$(mktemp).jpg
+  sips -Z 640 -s format jpeg -s formatOptions 50 "$f" --out "$t" >/dev/null 2>&1 || cp "$f" "$t"
+  echo "=====IMG $(basename "$f")"; base64 -i "$t" | tr -d "\n"; echo; echo "=====END"
+done
+echo "::endgroup::"
 echo "Exit status: $STATUS"
 exit $STATUS

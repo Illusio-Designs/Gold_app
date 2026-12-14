@@ -40,5 +40,14 @@ grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|E/ReactNative|ANR in" "$OU
 echo "::group::App errors during tests (first 150 lines)"
 head -150 "$OUT/app-errors.txt" || true
 echo "::endgroup::"
+# Failure screenshots, downscaled and base64-encoded into the job log so they
+# can be read without downloading artifacts (decode between the markers).
+echo "::group::Failure screenshots (base64)"
+find "$OUT/maestro" "$OUT/screens" -name '*.png' \( -name '*❌*' -o -name '*fail*' -o -name 'dbg_*' \) 2>/dev/null | head -8 | while read -r f; do
+  t=$(mktemp --suffix=.jpg)
+  if command -v convert >/dev/null; then convert "$f" -resize 360x -quality 60 "$t"; else cp "$f" "$t"; fi
+  echo "=====IMG $(basename "$f")"; base64 -w0 "$t"; echo; echo "=====END"
+done
+echo "::endgroup::"
 echo "Exit status: $STATUS"
 exit $STATUS
