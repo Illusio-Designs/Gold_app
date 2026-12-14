@@ -134,7 +134,9 @@ const OtpVerify = () => {
           Alert.alert('Login Failed', loginResult.error || 'Could not log you in.');
         }
       } catch (e: any) {
-        setOtpError('Verification failed. Please try again.');
+        // Surface the backend's reason (e.g. "User not found") instead of a
+        // generic message, so a broken reviewer account is obvious.
+        setOtpError(e?.error ? `Login failed: ${e.error}` : 'Verification failed. Please try again.');
       } finally {
         setLoading(false);
       }
