@@ -10,6 +10,19 @@ adb wait-for-device
 adb install -r "$APK"
 adb logcat -c
 
+# --- Launch diagnostics (printed into the job log) ---
+echo "::group::Launch diagnostics"
+adb shell am start -W -n $APP_ID/.MainActivity || true
+sleep 25
+echo "--- current focus ---"; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+echo "--- on-screen text after 25s ---"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -60 || true
+adb exec-out screencap -p > "$OUT/launch-25s.png" || true
+echo "--- app errors so far ---"
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|E/ReactNative|ANR in|SoLoader|UnsatisfiedLink" | head -80 || true
+adb shell am force-stop $APP_ID || true
+echo "::endgroup::"
+
 cd "$OUT/screens"
 maestro test "$ROOT/b2b/.maestro" -e APP_ID=$APP_ID \
   --format junit --output "$OUT/report.xml" \
@@ -19,5 +32,8 @@ STATUS=${PIPESTATUS[0]}
 # Crash / JS error log for the app.
 adb logcat -d > "$OUT/logcat-full.txt" || true
 grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|E/ReactNative|ANR in" "$OUT/logcat-full.txt" > "$OUT/app-errors.txt" || true
+echo "::group::App errors during tests (first 150 lines)"
+head -150 "$OUT/app-errors.txt" || true
+echo "::endgroup::"
 echo "Exit status: $STATUS"
 exit $STATUS

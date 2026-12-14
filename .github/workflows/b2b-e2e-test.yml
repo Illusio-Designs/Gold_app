@@ -34,7 +34,7 @@ on:
 
 concurrency:
   group: b2b-e2e-test
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read

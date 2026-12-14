@@ -23,6 +23,18 @@ xcrun simctl spawn "$UDID" log stream --style compact --level debug \
   --predicate 'process == "Amrut"' > "$OUT/app-log.txt" 2>&1 &
 LOGPID=$!
 
+# --- Launch diagnostics (printed into the job log) ---
+echo "::group::Launch diagnostics"
+xcrun simctl launch "$UDID" "$APP_ID" || true
+sleep 25
+xcrun simctl io "$UDID" screenshot "$OUT/launch-25s.png" || true
+echo "--- on-screen text after 25s ---"
+maestro --device "$UDID" hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text|title)" *: *"[^"]+"' | sort -u | head -60 || true
+xcrun simctl terminate "$UDID" "$APP_ID" || true
+echo "--- app log so far (errors) ---"
+grep -iE "error|exception|fatal|crash" "$OUT/app-log.txt" | head -60 || true
+echo "::endgroup::"
+
 cd "$OUT/screens"
 maestro --device "$UDID" test "$ROOT/b2b/.maestro" -e APP_ID=$APP_ID \
   --format junit --output "$OUT/report.xml" \
@@ -33,5 +45,9 @@ kill $LOGPID 2>/dev/null || true
 grep -iE "error|exception|fatal|crash" "$OUT/app-log.txt" > "$OUT/app-errors.txt" || true
 mkdir -p "$OUT/crash-reports"
 cp ~/Library/Logs/DiagnosticReports/Amrut* "$OUT/crash-reports/" 2>/dev/null || true
+echo "::group::App errors during tests (first 150 lines)"
+head -150 "$OUT/app-errors.txt" || true
+ls "$OUT/crash-reports" || true
+echo "::endgroup::"
 echo "Exit status: $STATUS"
 exit $STATUS

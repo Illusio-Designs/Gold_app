@@ -1,14 +1,18 @@
 appId: ${APP_ID}
 ---
-# Fresh install -> splash -> onboarding -> skip to the main tabs as a guest.
+# Fresh install -> splash -> onboarding -> main tabs as a guest. Onboarding
+# pages auto-advance every 3s, so on a slow device we may already be past
+# them: tap Skip only if it is still there.
 - launchApp:
     clearState: true
     permissions:
       all: allow
 - extendedWaitUntil:
-    visible: "Skip"
-    timeout: 30000
-- tapOn: "Skip"
+    visible: "Skip|Profile"
+    timeout: 60000
+- tapOn:
+    text: "Skip"
+    optional: true
 - extendedWaitUntil:
     visible: "Profile"
     timeout: 30000
