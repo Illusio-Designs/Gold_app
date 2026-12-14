@@ -7,6 +7,10 @@ appId: ${APP_ID}
     clearState: true
     permissions:
       all: allow
+# Dismiss a system "<app> isn't responding" dialog if the emulator shows one.
+- tapOn:
+    text: "Wait"
+    optional: true
 - extendedWaitUntil:
     visible: "Skip|Profile"
     timeout: 60000

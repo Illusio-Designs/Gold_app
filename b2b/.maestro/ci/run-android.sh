@@ -8,6 +8,10 @@ APP_ID=com.goldapp.amrutkumargovinddasllp
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
 
 adb wait-for-device
+# Let the emulator settle, then clear any system "isn't responding" dialogs.
+sleep 20
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME || true
 adb install -r "$APK"
 adb logcat -c
 

@@ -6,6 +6,10 @@ tags: [smoke]
     clearState: true
     permissions:
       all: allow
+# Dismiss a system "<app> isn't responding" dialog if the emulator shows one.
+- tapOn:
+    text: "Wait"
+    optional: true
 # Onboarding pages auto-advance every 3s; capture whichever we catch, but
 # don't fail on timing. The real check is that we land on the main tabs.
 - extendedWaitUntil:
