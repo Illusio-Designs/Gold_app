@@ -70,7 +70,10 @@ class SocketService {
       const serverUrl = BASE_URL.replace(/\/api\/?$/, '');
       
       this.socket = io(serverUrl, {
-        transports: ['websocket', 'polling'],
+        // Start on HTTP long-polling and upgrade to WebSocket when the server
+        // allows it. WebSocket-first failed outright on the production host
+        // ("websocket error") and, with reconnection off, never fell back.
+        transports: ['polling', 'websocket'],
         timeout: 10000, // Reduced timeout to 10 seconds
         forceNew: true,
         reconnection: false, // Disable automatic reconnection
